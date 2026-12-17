@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: sirinaphat
+    runtime: static
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

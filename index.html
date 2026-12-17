@@ -1,0 +1,3451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" id="metaThemeColor" />
+  <meta name="description" content="Sirinaphat — Calendario de Ejercicio PWA estilo CRM con temas personalizables y sincronización en la nube." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Sirinaphat" />
+  <title>Sirinaphat — Calendario de Ejercicio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: 'rgb(var(--brand-50) / <alpha-value>)',
+              100: 'rgb(var(--brand-100) / <alpha-value>)',
+              200: 'rgb(var(--brand-200) / <alpha-value>)',
+              400: 'rgb(var(--brand-400) / <alpha-value>)',
+              500: 'rgb(var(--brand-500) / <alpha-value>)',
+              600: 'rgb(var(--brand-600) / <alpha-value>)',
+              700: 'rgb(var(--brand-700) / <alpha-value>)',
+            },
+            crm: {
+              sidebar: 'var(--sidebar-bg)',
+              bg: '#f8fafc',
+              darkBg: '#0b1120',
+              darkCard: '#111827',
+              darkBorder: '#1f2937',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+          },
+          boxShadow: {
+            'crm': '0 1px 2px 0 rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.06)',
+            'crm-md': '0 4px 12px -2px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.04)',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      color-scheme: light;
+      /* Default Theme: Indigo CRM */
+      --brand-50: 238 242 255;
+      --brand-100: 224 231 255;
+      --brand-200: 199 210 254;
+      --brand-400: 129 140 248;
+      --brand-500: 99 102 241;
+      --brand-600: 79 70 229;
+      --brand-700: 67 56 202;
+      --sidebar-bg: #0f172a;
+    }
+    html.dark {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    /* Smooth custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    html.dark ::-webkit-scrollbar-thumb {
+      background: #334155;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgb(var(--brand-500));
+    }
+
+    /* Hide scrollbar utility */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Sticky left columns in CRM desktop/tablet calendar table */
+    .sticky-col-notes {
+      position: sticky;
+      left: 0;
+      z-index: 20;
+    }
+    .sticky-col-week {
+      position: sticky;
+      left: 184px;
+      z-index: 20;
+    }
+
+    /* Today highlight ring driven by active theme */
+    .today-ring {
+      box-shadow: 0 0 0 2px rgb(var(--brand-600)), 0 4px 12px rgb(var(--brand-600) / 0.24);
+    }
+    html.dark .today-ring {
+      box-shadow: 0 0 0 2px rgb(var(--brand-400)), 0 4px 14px rgb(var(--brand-400) / 0.30);
+    }
+
+    /* Safe area bottom padding for PWAs */
+    .pb-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Subtle slide-in animations */
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes slideRight {
+      from { transform: translateX(24px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .animate-sheet {
+      animation: slideUp 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @media (min-width: 640px) {
+      .animate-drawer {
+        animation: slideRight 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+    }
+
+    /* Prevent iOS auto-zoom on form focus */
+    @media (max-width: 767px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+  </style>
+
+  <!-- Pre-apply saved theme before first paint -->
+  <script>
+    (function () {
+      try {
+        const raw = localStorage.getItem('fitcrm_theme_prefs');
+        if (raw) {
+          const prefs = JSON.parse(raw);
+          if (prefs.mode === 'dark') document.documentElement.classList.add('dark');
+        } else if (localStorage.getItem('fitcrm_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body class="bg-crm-bg dark:bg-crm-darkBg text-slate-800 dark:text-slate-100 min-h-screen antialiased">
+
+  <!-- ==================== PANTALLA DE AUTENTICACIÓN (LOG IN & REGISTRO) ==================== -->
+  <div id="authView" class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Panel Izquierdo Hero CRM (Desktop / Tablet Landscape) -->
+    <div class="hidden lg:flex lg:w-[46%] xl:w-[48%] bg-crm-sidebar text-white relative overflow-hidden p-10 xl:p-14 flex-col justify-between">
+      <!-- Decoración de fondo con color del tema -->
+      <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-brand-600/25 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-28 -right-20 w-[420px] h-[420px] rounded-full bg-brand-500/20 blur-3xl pointer-events-none"></div>
+
+      <div class="relative z-10 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-600/30">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="3" />
+            <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg font-bold tracking-tight">Sirinaphat</span>
+            <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/25 text-brand-200 border border-brand-400/30">PWA</span>
+          </div>
+          <p class="text-xs text-slate-400">Gestión inteligente de ejercicio</p>
+        </div>
+      </div>
+
+      <div class="relative z-10 space-y-6 max-w-md">
+        <h2 class="text-3xl xl:text-4xl font-bold leading-tight tracking-tight">
+          Tu calendario de entrenamiento, con potencia de <span class="text-brand-400">CRM</span>.
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Organiza tus rutinas, notas semanales, seguimiento diario y métricas sincronizadas en la nube.
+        </p>
+
+        <div class="space-y-3 pt-2">
+          <div class="flex items-center gap-3 text-sm text-slate-200">
+            <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343" /></svg>
+            </span>
+            <span>Temas y colores 100% personalizables en modo claro u oscuro</span>
+          </div>
+          <div class="flex items-center gap-3 text-sm text-slate-200">
+            <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
+            </span>
+            <span>Cuenta personal privada con sincronización segura</span>
+          </div>
+          <div class="flex items-center gap-3 text-sm text-slate-200">
+            <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
+            </span>
+            <span>Diseño adaptable para smartphone, tablet y escritorio</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-5">
+        <span>Sirinaphat Workspace</span>
+        <span>Respaldo local + Nube</span>
+      </div>
+    </div>
+
+    <!-- Panel Derecho: Formulario Login / Registro -->
+    <div class="flex-1 flex flex-col justify-center items-center p-4 sm:p-8 relative">
+      <!-- Controles superiores en pantalla Auth (Tema + Supabase) -->
+      <div class="w-full max-w-md flex items-center justify-between mb-6">
+        <div class="flex lg:hidden items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">Sirinaphat</span>
+            <p class="text-[11px] text-slate-400 leading-none">Calendario Ejercicio</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btnAuthOpenThemes" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-brand-400 flex items-center gap-1.5 shadow-crm transition">
+            <span class="w-3 h-3 rounded-full bg-brand-600"></span>
+            <span>Tema</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tarjeta Principal Auth -->
+      <div class="w-full max-w-md bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm-md p-6 sm:p-8 space-y-6">
+        <div class="space-y-1">
+          <h1 id="authHeading" class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Bienvenido de vuelta</h1>
+          <p id="authSubheading" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Inicia sesión para acceder a tu calendario y rutinas.</p>
+        </div>
+
+        <!-- Selector de Pestaña: Iniciar Sesión / Crear Cuenta -->
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm">
+            Iniciar Sesión
+          </button>
+          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+            Crear Cuenta
+          </button>
+        </div>
+
+        <!-- Banner de alertas / mensajes -->
+        <div id="authAlert" class="hidden rounded-xl p-3 text-xs sm:text-sm border"></div>
+
+        <!-- FORMULARIO: INICIAR SESIÓN -->
+        <form id="loginForm" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+            <input type="email" id="loginEmail" required autocomplete="email" placeholder="nombre@correo.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Contraseña</label>
+              <button type="button" id="btnForgotPassword" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">¿Olvidaste tu contraseña?</button>
+            </div>
+            <div class="relative">
+              <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+              <button type="button" data-toggle-pw="loginPassword" class="toggle-pw-btn absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" aria-label="Mostrar contraseña">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Iniciar sesión</span>
+          </button>
+        </form>
+
+        <!-- FORMULARIO: CREAR CUENTA (REGISTRO) -->
+        <form id="registerForm" class="space-y-4 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre completo</label>
+            <input type="text" id="registerName" required autocomplete="name" placeholder="Tu nombre" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+            <input type="email" id="registerEmail" required autocomplete="email" placeholder="nombre@correo.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Contraseña</label>
+              <div class="relative">
+                <input type="password" id="registerPassword" required minlength="6" autocomplete="new-password" placeholder="Mín. 6 caracteres" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+                <button type="button" data-toggle-pw="registerPassword" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" aria-label="Mostrar contraseña">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Confirmar</label>
+              <input type="password" id="registerPasswordConfirm" required minlength="6" autocomplete="new-password" placeholder="Repite tu clave" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            </div>
+          </div>
+
+          <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+            <span>Crear mi cuenta</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== APLICACIÓN PRINCIPAL CRM (VISIBLE TRAS AUTENTICARSE) ==================== -->
+  <div id="appShell" class="hidden min-h-screen">
+    <div class="flex min-h-screen">
+
+      <!-- MOBILE / TABLET SIDEBAR BACKDROP -->
+      <div id="sidebarBackdrop" class="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-[2px] hidden lg:hidden transition-opacity"></div>
+
+      <!-- CRM SIDEBAR -->
+      <aside id="crmSidebar" class="fixed inset-y-0 left-0 z-50 w-72 lg:w-64 bg-crm-sidebar text-slate-200 flex flex-col border-r border-white/10 transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-out shrink-0">
+        <!-- Brand Header -->
+        <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-md shadow-black/30 shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <rect x="3" y="4" width="18" height="18" rx="3" />
+                <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-linecap="round" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="text-sm font-bold text-white tracking-tight truncate">Sirinaphat</span>
+                <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">PWA</span>
+              </div>
+              <p class="text-[11px] text-slate-400 truncate">Calendario de Ejercicio</p>
+            </div>
+          </div>
+          <button id="btnCloseSidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Cerrar menú">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Quick Action CTA -->
+        <div class="p-4 border-b border-white/10">
+          <button id="btnSidebarQuickLog" class="w-full py-2.5 px-3.5 rounded-xl bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white text-xs font-semibold shadow-sm flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Registrar actividad hoy</span>
+          </button>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
+          <div>
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">Workspace</p>
+            <div class="space-y-1">
+              <button data-tab="calendario" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <rect x="3" y="4" width="18" height="18" rx="2.5" />
+                    <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+                  </svg>
+                  <span>Calendario</span>
+                </span>
+                <span id="badgeDaysCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
+              </button>
+
+              <button data-tab="notas" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span>Bitácora de Notas</span>
+                </span>
+                <span id="badgeNotesCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
+              </button>
+
+              <button data-tab="rutinas" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+                  </svg>
+                  <span>Plantillas de Rutinas</span>
+                </span>
+                <span id="badgeRoutinesCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
+              </button>
+
+              <button data-tab="historial" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Historial &amp; Respaldo</span>
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">Personalización y Sistema</p>
+            <div class="space-y-1">
+              <button id="btnSidebarThemes" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+                  </svg>
+                  <span>Temas y Colores</span>
+                </span>
+                <span class="w-3 h-3 rounded-full bg-brand-500 ring-2 ring-white/25"></span>
+              </button>
+
+              <button id="btnSidebarColors" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <svg class="w-[18px] h-[18px] text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+                <span>Etiquetas de Estado</span>
+              </button>
+
+              <button id="btnSidebarConfig" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <svg class="w-[18px] h-[18px] text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                <span>Instalar App</span>
+              </button>
+            </div>
+          </div>
+        </nav>
+
+        <!-- Sidebar User Profile & Sync Footer -->
+        <div class="p-3.5 border-t border-white/10 bg-black/20 shrink-0 space-y-2.5">
+          <!-- Perfil del usuario -->
+          <div class="rounded-xl bg-white/[0.06] border border-white/10 p-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div id="sidebarUserAvatar" class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+                US
+              </div>
+              <div class="min-w-0">
+                <p id="sidebarUserName" class="text-xs font-semibold text-white truncate">Usuario</p>
+                <p id="sidebarUserEmail" class="text-[10px] text-slate-400 truncate">usuario@correo.com</p>
+              </div>
+            </div>
+            <button id="btnLogout" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Cerrar sesión" aria-label="Cerrar sesión">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Estado de sincronización -->
+          <div class="flex items-center justify-between px-1 text-[11px]">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+              <span id="syncStatusText" class="font-medium text-slate-300 truncate">Listo</span>
+            </div>
+            <button id="btnManualSync" class="text-[10px] font-semibold text-brand-400 hover:text-brand-200 transition shrink-0" title="Sincronizar datos ahora">
+              Sincronizar
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT WRAPPER -->
+      <div class="flex-1 flex flex-col min-w-0 lg:pl-64">
+
+        <!-- CRM TOP HEADER BAR -->
+        <header class="sticky top-0 z-30 h-16 bg-white/90 dark:bg-crm-darkCard/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2.5 sm:gap-3">
+          <!-- Left: Hamburger + Breadcrumb -->
+          <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+            <button id="btnOpenSidebar" class="lg:hidden p-2 -ml-1 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Abrir menú">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+
+            <div class="min-w-0">
+              <div class="hidden sm:flex items-center gap-1.5 text-[11px] font-medium text-slate-400 dark:text-slate-500">
+                <span>Sirinaphat</span>
+                <span>/</span>
+                <span id="headerBreadcrumb" class="text-slate-600 dark:text-slate-300">Calendario</span>
+              </div>
+              <h1 id="headerPageTitle" class="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight truncate">
+                Calendario de Actividades
+              </h1>
+            </div>
+          </div>
+
+          <!-- Right: Search + Theme Picker + Dark Toggle + Quick Log -->
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <!-- Global CRM Search (Desktop & Tablet) -->
+            <div class="relative hidden md:block w-52 xl:w-72">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+              <input type="search" id="globalSearchInput" placeholder="Buscar actividad, nota, rutina..." class="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            </div>
+
+            <!-- Theme Customizer Button -->
+            <button id="btnHeaderThemes" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 text-xs font-medium transition" title="Personalizar tema y color">
+              <span class="w-3.5 h-3.5 rounded-full bg-brand-600 ring-2 ring-white dark:ring-slate-900 shrink-0"></span>
+              <span class="hidden xl:inline">Temas</span>
+            </button>
+
+            <!-- Quick Light/Dark Toggle -->
+            <button id="btnHeaderThemeMode" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition" aria-label="Alternar modo oscuro" title="Cambiar claro/oscuro">
+              <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+              </svg>
+              <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+              </svg>
+            </button>
+
+            <!-- Quick Add Button -->
+            <button id="btnHeaderQuickLog" class="px-3 sm:px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span class="hidden sm:inline">Registrar Hoy</span>
+              <span class="sm:hidden">Hoy</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Mobile Quick Search Strip (< md) -->
+        <div class="md:hidden px-3 pt-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input type="search" id="mobileSearchInput" placeholder="Buscar actividades, notas o rutinas..." class="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 shadow-crm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+          </div>
+        </div>
+
+        <!-- MAIN CONTENT AREA -->
+        <main class="flex-1 w-full max-w-[1600px] mx-auto px-3 sm:px-6 py-4 sm:py-6 pb-24 lg:pb-8 space-y-5">
+
+          <!-- ==================== PESTAÑA 1: CALENDARIO ==================== -->
+          <section id="tab-calendario" class="space-y-4 sm:space-y-5">
+            <!-- KPI Summary Strip -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5" id="statsContainer"></div>
+
+            <!-- CRM Toolbar -->
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-3.5 sm:p-4 space-y-3.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2">
+                  <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
+                    <button id="btnPrevWeeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
+                      <span class="hidden sm:inline">Previas</span>
+                    </button>
+                    <button id="btnGoToday" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800 shadow-sm transition">
+                      Hoy
+                    </button>
+                    <button id="btnNextWeeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
+                      <span class="hidden sm:inline">Adelante</span>
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
+                    </button>
+                  </div>
+
+                  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-xs font-medium text-slate-600 dark:text-slate-300">
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                    <span id="rangeLabel">Mostrando semanas</span>
+                  </div>
+                </div>
+
+                <!-- View Switcher + Manage Colors -->
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                  <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
+                    <button id="btnViewCards" data-view="cards" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                      </svg>
+                      <span>Tarjetas</span>
+                    </button>
+                    <button id="btnViewTable" data-view="table" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                      </svg>
+                      <span>Tabla</span>
+                    </button>
+                  </div>
+
+                  <button id="btnManageColors" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/30 flex items-center gap-1.5 transition shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                    </svg>
+                    <span class="hidden sm:inline">Etiquetas</span>
+                    <span class="sm:hidden">Colores</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Status Filter Chips -->
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hidden sm:inline shrink-0">Estado:</span>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5" id="colorLegendFilters"></div>
+              </div>
+            </div>
+
+            <!-- VIEW A: CRM RESPONSIVE WEEK CARDS -->
+            <div id="calendarCardsContainer" class="space-y-4"></div>
+
+            <!-- VIEW B: CRM DATA TABLE MATRIX -->
+            <div id="calendarTableContainer" class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm overflow-hidden hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full border-collapse text-left min-w-[1040px]">
+                  <thead>
+                    <tr class="bg-slate-50 dark:bg-slate-900/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                      <th class="sticky-col-notes px-3.5 py-3 w-[184px] min-w-[184px] border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+                        Notas Semanales
+                      </th>
+                      <th class="sticky-col-week px-2.5 py-3 w-[78px] min-w-[78px] border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center">
+                        Semana
+                      </th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Lunes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Martes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Miércoles</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Jueves</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Viernes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Sábado</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%]">Domingo</th>
+                    </tr>
+                  </thead>
+                  <tbody id="calendarBody" class="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== PESTAÑA 2: NOTAS ==================== -->
+          <section id="tab-notas" class="hidden space-y-4 sm:space-y-5">
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Bitácora de Notas y Seguimiento</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Registra observaciones de fisioterapia, lesiones, progreso y descansos.</p>
+              </div>
+              <button id="btnToggleNoteForm" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Nueva observación</span>
+              </button>
+            </div>
+
+            <div id="noteFormCard" class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 hidden">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white" id="noteFormTitle">Nueva nota / observación</h3>
+                <button type="button" id="btnCloseNoteForm" class="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+                </button>
+              </div>
+              <form id="noteForm" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3.5">
+                <input type="hidden" id="noteEditId" />
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Fecha</label>
+                  <input type="date" id="noteDate" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="lg:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Categoría</label>
+                  <input type="text" id="noteCategory" placeholder="Ej. General, Progreso..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="lg:col-span-2">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Estado</label>
+                  <select id="noteStatus" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+                    <option value="Registrado">Registrado</option>
+                    <option value="Pendiente">Pendiente</option>
+                    <option value="Resuelto">Resuelto</option>
+                  </select>
+                </div>
+                <div class="sm:col-span-2 lg:col-span-5">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Observación</label>
+                  <input type="text" id="noteText" required placeholder="Ej. Molestia leve en hombro izquierdo al terminar..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="sm:col-span-2 lg:col-span-12 flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button type="button" id="btnCancelNoteEdit" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Cancelar</button>
+                  <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                    Guardar nota
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm overflow-hidden">
+              <div class="p-4 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Registros</h3>
+                  <span id="notesCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 notas</span>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="notesStatusFilters">
+                  <button data-note-status="all" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Todos</button>
+                  <button data-note-status="Pendiente" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Pendiente</button>
+                  <button data-note-status="Registrado" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Registrado</button>
+                  <button data-note-status="Resuelto" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Resuelto</button>
+                </div>
+              </div>
+              <div id="notesList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
+            </div>
+          </section>
+
+          <!-- ==================== PESTAÑA 3: RUTINAS ==================== -->
+          <section id="tab-rutinas" class="hidden space-y-4 sm:space-y-5">
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Plantillas de Rutinas</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Administra tus playbooks de entrenamiento y aplícalos a tu día con un clic.</p>
+              </div>
+              <button id="btnToggleRoutineForm" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Nueva rutina</span>
+              </button>
+            </div>
+
+            <div id="routineFormCard" class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 hidden">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-4" id="routineFormTitle">Nueva rutina en blanco</h3>
+              <form id="routineForm" class="grid grid-cols-1 md:grid-cols-12 gap-3.5">
+                <input type="hidden" id="routineEditId" />
+                <div class="md:col-span-4">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre de la rutina</label>
+                  <input type="text" id="routineName" required placeholder="Ej. Tren Superior A" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="md:col-span-5">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Ejercicios / Detalles</label>
+                  <input type="text" id="routineDetails" required placeholder="Series, repeticiones o ejercicios..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="md:col-span-3">
+                  <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Notas (opcional)</label>
+                  <input type="text" id="routineNotes" placeholder="Observaciones..." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+                </div>
+                <div class="md:col-span-12 flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+                  <button type="button" id="btnCancelRoutineEdit" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Cancelar</button>
+                  <button type="submit" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+                    Guardar rutina
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <div id="routinesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+          </section>
+
+          <!-- ==================== PESTAÑA 4: HISTORIAL & RESPALDO ==================== -->
+          <section id="tab-historial" class="hidden space-y-4 sm:space-y-5">
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Centro de Datos, Historial y Respaldo</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                  Exporta tus registros a Excel (CSV) o guarda y restaura respaldos completos en formato JSON.
+                </p>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex items-center gap-2">
+                <button id="btnExportCSV" class="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
+                  <span>Exportar CSV</span>
+                </button>
+                <button id="btnExportJSON" class="px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 border border-brand-200 dark:border-brand-500/30 text-brand-700 dark:text-brand-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
+                  <span>Exportar JSON</span>
+                </button>
+                <label class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
+                  <span>Importar JSON</span>
+                  <input type="file" id="inputImportJSON" accept=".json" class="hidden" />
+                </label>
+                <button id="btnClearAllData" class="px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 hover:bg-red-100 dark:hover:bg-red-500/25 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+                  <span>Limpiar datos</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm overflow-hidden">
+              <div class="p-4 sm:p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900 dark:text-white">Historial de Registros</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Toca cualquier registro para editarlo directamente.</p>
+                </div>
+                <span id="historyTotalBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 registros</span>
+              </div>
+              <div class="p-4 sm:p-5">
+                <div id="historyList" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
+              </div>
+            </div>
+          </section>
+
+        </main>
+      </div>
+    </div>
+
+    <!-- MOBILE BOTTOM NAVIGATION BAR (< lg) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-crm-darkCard/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
+        <button data-tab="calendario" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="18" rx="2.5" /><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
+          </svg>
+          <span>Calendario</span>
+        </button>
+        <button data-tab="notas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>Notas</span>
+        </button>
+        <button data-tab="rutinas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span>Rutinas</span>
+        </button>
+        <button data-tab="historial" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Historial</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: PERSONALIZADOR DE TEMAS Y COLORES ==================== -->
+  <div id="themeModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] sm:p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Personalizar Tema de la PWA</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Elige el color principal, modo de luz y estilo de la barra lateral.</p>
+        </div>
+        <button id="btnCloseThemeModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <!-- Modo Claro / Oscuro -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Apariencia</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-theme-mode="light" class="theme-mode-option p-3 rounded-xl border text-left flex items-center gap-2.5 transition">
+              <span class="w-8 h-8 rounded-lg bg-slate-100 border border-slate-200 text-amber-500 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+              </span>
+              <div>
+                <div class="text-xs font-bold">Modo Claro</div>
+                <div class="text-[11px] opacity-70">CRM Ejecutivo</div>
+              </div>
+            </button>
+            <button type="button" data-theme-mode="dark" class="theme-mode-option p-3 rounded-xl border text-left flex items-center gap-2.5 transition">
+              <span class="w-8 h-8 rounded-lg bg-slate-900 border border-slate-700 text-indigo-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" /></svg>
+              </span>
+              <div>
+                <div class="text-xs font-bold">Modo Oscuro</div>
+                <div class="text-[11px] opacity-70">Slate Nocturno</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Galería de Temas Predefinidos -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Paletas de Color</label>
+          <div id="themeSwatchesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <!-- Generado por JS -->
+          </div>
+        </div>
+
+        <!-- Selector de Color Libre (Personalizado) -->
+        <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+          <div>
+            <p class="text-xs font-bold text-slate-800 dark:text-white">Color personalizado</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Elige cualquier tono exacto para tu CRM</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="customThemeHexLabel" class="text-xs font-mono text-slate-500 dark:text-slate-400">#4F46E5</span>
+            <input type="color" id="customThemeColorInput" value="#4f46e5" class="w-10 h-10 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 cursor-pointer p-1" />
+          </div>
+        </div>
+
+        <!-- Estilo de Sidebar -->
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Estilo del Panel Lateral</label>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" data-sidebar-style="dark" class="sidebar-style-option px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center gap-2">
+              <span class="w-4 h-4 rounded-md bg-[#0f172a] border border-slate-600 shrink-0"></span>
+              <span>Oscuro Clásico</span>
+            </button>
+            <button type="button" data-sidebar-style="tinted" class="sidebar-style-option px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center gap-2">
+              <span class="w-4 h-4 rounded-md bg-brand-700 border border-brand-400 shrink-0"></span>
+              <span>Tinte del Tema</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex items-center justify-between gap-2 pb-safe shrink-0">
+        <button type="button" id="btnResetTheme" class="text-xs font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 transition">Restablecer</button>
+        <button type="button" id="btnDoneThemeModal" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CRM DRAWER / BOTTOM SHEET: EDITAR DÍA ==================== -->
+  <div id="dayModal" class="fixed inset-0 z-50 hidden items-end sm:items-stretch sm:justify-end bg-slate-950/60 backdrop-blur-[2px]">
+    <div class="animate-sheet animate-drawer bg-white dark:bg-crm-darkCard w-full sm:max-w-md sm:h-full max-h-[92vh] sm:max-h-none rounded-t-2xl sm:rounded-none sm:rounded-l-2xl border-t sm:border-t-0 sm:border-l border-slate-200 dark:border-slate-800 shadow-2xl flex flex-col">
+      <div class="sm:hidden flex justify-center pt-2.5 pb-1">
+        <span class="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></span>
+      </div>
+
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between shrink-0">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-600 dark:text-brand-400" id="modalDaySubtitle">2026-12-16</span>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white leading-tight mt-0.5" id="modalDayTitle">Editar registro</h3>
+        </div>
+        <button id="btnCloseDayModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" aria-label="Cerrar">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-5 overflow-y-auto flex-1">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Actividad / Rutina realizada</label>
+          <textarea id="modalDayText" rows="3" placeholder="Ej. Pecho / Hombros / Tríceps, Caminata 40 min, etc." class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Aplicar plantilla de rutina</label>
+          <select id="modalRoutineSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-xs sm:text-sm text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+            <option value="">-- Seleccionar plantilla --</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Estado / Código de color</label>
+            <button type="button" id="btnDayModalManageColors" class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 hover:underline">Editar lista</button>
+          </div>
+          <div id="modalColorPicker" class="grid grid-cols-2 gap-2"></div>
+        </div>
+      </div>
+
+      <div class="px-5 py-4 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex items-center justify-between gap-2 shrink-0 pb-safe">
+        <button id="btnClearDay" class="px-3 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition">
+          Borrar
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button id="btnCancelDay" class="px-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Cancelar</button>
+          <button id="btnSaveDay" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: GESTIONAR CÓDIGOS DE COLORES ==================== -->
+  <div id="colorsModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] sm:p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-2xl rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Gestionar Etiquetas de Estado</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Personaliza los códigos de color para tu calendario de actividades.</p>
+        </div>
+        <button id="btnCloseColorsModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1 pb-safe">
+        <form id="colorForm" class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+          <input type="hidden" id="colorEditId" />
+          <div class="sm:col-span-5">
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nombre / Etiqueta</label>
+            <input type="text" id="colorLabelInput" required placeholder="Ej. Natación, Yoga..." class="w-full rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+          <div class="grid grid-cols-2 sm:col-span-4 gap-2">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Fondo</label>
+              <input type="color" id="colorBgInput" value="#4f46e5" class="w-full h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 cursor-pointer p-1" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Texto</label>
+              <select id="colorTextInput" class="w-full h-10 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-brand-500">
+                <option value="#171717">Oscuro</option>
+                <option value="#FFFFFF">Blanco</option>
+              </select>
+            </div>
+          </div>
+          <div class="sm:col-span-3 flex gap-1.5">
+            <button type="submit" id="btnSaveColor" class="flex-1 h-10 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs transition shadow-sm">
+              + Agregar
+            </button>
+            <button type="button" id="btnCancelColorEdit" class="hidden h-10 px-3 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-xs text-slate-700 dark:text-slate-200 transition">
+              ✕
+            </button>
+          </div>
+        </form>
+
+        <div id="colorsManageList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CONFIRMACIÓN PERSONALIZADO ==================== -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/65 backdrop-blur-[2px] p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full max-w-sm rounded-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-red-50 dark:bg-red-500/15 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white" id="confirmTitle">Confirmar acción</h3>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1" id="confirmMessage">¿Estás seguro de que deseas continuar?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+        <button id="btnConfirmCancel" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition">Cancelar</button>
+        <button id="btnConfirmOk" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-xs sm:text-sm text-white font-semibold shadow-sm transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: INSTALAR APP ==================== -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] sm:p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Instalar Sirinaphat en tu dispositivo</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Úsala como app nativa en smartphone, tablet o PC</p>
+        </div>
+        <button id="btnCloseConfigModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed overflow-y-auto flex-1">
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+          <p class="font-bold text-brand-600 dark:text-brand-400 mb-1.5">Cómo instalar en tu pantalla de inicio</p>
+          <ul class="list-disc list-inside space-y-1.5">
+            <li><strong>Android (Chrome):</strong> menú ⋮ → <em>Agregar a la pantalla principal / Instalar app</em>.</li>
+            <li><strong>iPhone / iPad (Safari):</strong> botón Compartir → <em>Agregar a inicio</em>.</li>
+            <li><strong>PC (Chrome/Edge):</strong> ícono de instalación en la barra de direcciones.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+          <p class="font-bold text-slate-900 dark:text-white mb-1">Cuenta conectada</p>
+          <p class="text-[11px] font-mono text-brand-600 dark:text-brand-400 break-all" id="displayUserId">Sin sesión</p>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 flex justify-end pb-safe shrink-0">
+        <button id="btnOkConfigModal" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition">
+          Entendido
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NOTIFICACIÓN DE VERIFICACIÓN DE CORREO ==================== -->
+  <div id="verifyEmailModal" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-[2px] sm:p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
+      <div class="p-6 text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-200/80 dark:border-brand-500/30 mx-auto flex items-center justify-center">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+          </svg>
+        </div>
+
+        <div class="space-y-1.5">
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">¡Correo de verificación enviado!</h3>
+          <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            Hemos enviado un correo de confirmación a:
+          </p>
+          <p id="verifyEmailAddress" class="text-sm font-semibold text-brand-600 dark:text-brand-400 break-all bg-brand-50/70 dark:bg-brand-500/10 border border-brand-200/70 dark:border-brand-500/20 rounded-xl px-3 py-2"></p>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200/80 dark:border-slate-800 p-3 text-left text-xs text-slate-600 dark:text-slate-300 space-y-1">
+          <p class="font-semibold text-slate-800 dark:text-slate-100">¿Qué sigue?</p>
+          <p>Abre el correo y haz clic en el enlace para verificar tu registro. Si no aparece en tu bandeja principal, revisa <strong>Spam</strong> o <strong>Correo no deseado</strong>.</p>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2 pt-1 pb-safe">
+          <button type="button" id="btnResendVerification" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 transition">
+            Reenviar correo
+          </button>
+          <button type="button" id="btnVerifyGoLogin" class="flex-1 px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition">
+            Ir a Iniciar Sesión
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de notificaciones -->
+  <div id="toast" class="fixed bottom-20 lg:bottom-5 right-4 z-[70] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-white shadow-xl flex items-center gap-2"></div>
+
+  <!-- Manifest PWA embebido dinámicamente -->
+  <script>
+    (function setupPWAManifest() {
+      const manifest = {
+        name: "Sirinaphat — Calendario de Ejercicio",
+        short_name: "Sirinaphat",
+        description: "Calendario de ejercicio estilo CRM con temas personalizables y sincronización en la nube.",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#0f172a",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%234f46e5'/%3E%3Crect x='36' y='46' width='120' height='108' rx='18' fill='none' stroke='%23ffffff' stroke-width='11'/%3E%3Cpath d='M68 28v26M124 28v26M36 82h120' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E",
+            sizes: "192x192",
+            type: "image/svg+xml"
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const link = document.createElement('link');
+      link.rel = 'manifest';
+      link.href = URL.createObjectURL(blob);
+      document.head.appendChild(link);
+    })();
+  </script>
+
+  <!-- Lógica Principal + Temas Personalizables + Supabase Auth & DB -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    // =========================================================================
+    // CONFIGURACIÓN DE SUPABASE (producción)
+    // Pega aquí tu Project URL y Anon Public Key antes de publicar.
+    // El esquema SQL de tablas + RLS está en supabase_schema.sql.
+    // =========================================================================
+    const SUPABASE_DEFAULTS = {
+      url: '',     // Ej: 'https://xxxxxxxxxxxx.supabase.co'
+      anonKey: ''  // Ej: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+    };
+
+    // ================= PALETAS DE TEMAS PERSONALIZABLES =================
+    const THEME_PRESETS = [
+      {
+        id: 'indigo', name: 'Índigo CRM', hex: '#4f46e5', sidebarTinted: '#1e1b4b',
+        shades: { 50: '238 242 255', 100: '224 231 255', 200: '199 210 254', 400: '129 140 248', 500: '99 102 241', 600: '79 70 229', 700: '67 56 202' }
+      },
+      {
+        id: 'emerald', name: 'Esmeralda', hex: '#059669', sidebarTinted: '#022c22',
+        shades: { 50: '236 253 245', 100: '209 250 229', 200: '167 243 208', 400: '52 211 153', 500: '16 185 129', 600: '5 150 105', 700: '4 120 87' }
+      },
+      {
+        id: 'blue', name: 'Azul Océano', hex: '#2563eb', sidebarTinted: '#172554',
+        shades: { 50: '239 246 255', 100: '219 234 254', 200: '191 219 254', 400: '96 165 250', 500: '59 130 246', 600: '37 99 235', 700: '29 78 216' }
+      },
+      {
+        id: 'violet', name: 'Violeta Pro', hex: '#7c3aed', sidebarTinted: '#2e1065',
+        shades: { 50: '245 243 255', 100: '237 233 254', 200: '221 214 254', 400: '167 139 250', 500: '139 92 246', 600: '124 58 237', 700: '109 40 217' }
+      },
+      {
+        id: 'rose', name: 'Rosa Coral', hex: '#e11d48', sidebarTinted: '#4c0519',
+        shades: { 50: '255 241 242', 100: '255 228 230', 200: '254 205 211', 400: '251 113 133', 500: '244 63 94', 600: '225 29 72', 700: '190 18 60' }
+      },
+      {
+        id: 'amber', name: 'Ámbar Fit', hex: '#d97706', sidebarTinted: '#451a03',
+        shades: { 50: '255 251 235', 100: '254 243 199', 200: '253 230 138', 400: '251 191 36', 500: '245 158 11', 600: '217 119 6', 700: '180 83 9' }
+      },
+      {
+        id: 'teal', name: 'Turquesa', hex: '#0d9488', sidebarTinted: '#042f2e',
+        shades: { 50: '240 253 250', 100: '204 251 241', 200: '153 246 228', 400: '45 212 191', 500: '20 184 166', 600: '13 148 136', 700: '15 118 110' }
+      },
+      {
+        id: 'slate', name: 'Grafito', hex: '#334155', sidebarTinted: '#0f172a',
+        shades: { 50: '248 250 252', 100: '241 245 249', 200: '226 232 240', 400: '148 163 184', 500: '100 116 139', 600: '51 65 85', 700: '30 41 59' }
+      }
+    ];
+
+    const DEFAULT_COLOR_CODES = [];
+
+    const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const WEEKDAYS_ES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+
+    function toDateStr(d) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}-${m}-${day}`;
+    }
+    function formatShortDate(d) {
+      return `${String(d.getDate()).padStart(2, '0')}-${MONTHS_ES[d.getMonth()]}`;
+    }
+    function addDays(d, n) {
+      const copy = new Date(d.getTime());
+      copy.setDate(copy.getDate() + n);
+      return copy;
+    }
+    function getMondayOfDate(dateObj) {
+      const d = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+      const day = d.getDay();
+      const diff = day === 0 ? -6 : 1 - day;
+      d.setDate(d.getDate() + diff);
+      return d;
+    }
+
+    const NOW = new Date();
+    const BASE_MONDAY = getMondayOfDate(NOW);
+    const TODAY_STR = toDateStr(NOW);
+    const TODAY_SHORT = formatShortDate(NOW);
+    document.getElementById('btnGoToday').textContent = `Hoy (${TODAY_SHORT})`;
+
+    // ================= ESTADO GLOBAL =================
+    const isInitialMobile = window.innerWidth < 768;
+    let state = {
+      user: null,         // { id, email, name, mode: 'supabase' | 'local' }
+      days: {},
+      weekNotes: {},
+      notes: [],
+      routines: [],
+      colorCodes: [...DEFAULT_COLOR_CODES],
+      theme: {
+        mode: 'light',
+        accent: 'indigo',
+        customHex: '#4f46e5',
+        sidebarStyle: 'dark'
+      },
+      startWeekOffset: 0,
+      numWeeks: 8,
+      activeColorFilter: 'all',
+      activeNoteStatusFilter: 'all',
+      searchQuery: '',
+      activeTab: 'calendario',
+      calendarView: localStorage.getItem('fitcrm_calendar_view') || (isInitialMobile ? 'cards' : 'table'),
+      selectedDayKey: null,
+      selectedColorId: ''
+    };
+
+    let supabaseClient = null;
+    let authSubscription = null;
+
+    // ================= UTILIDADES GENERALES =================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function hexToRgb(hex) {
+      const clean = (hex || '#4f46e5').replace('#', '');
+      const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+      const r = parseInt(full.slice(0, 2), 16) || 79;
+      const g = parseInt(full.slice(2, 4), 16) || 70;
+      const b = parseInt(full.slice(4, 6), 16) || 229;
+      return [r, g, b];
+    }
+
+    function mixRgb(rgb1, rgb2, weight) {
+      return [
+        Math.round(rgb1[0] * (1 - weight) + rgb2[0] * weight),
+        Math.round(rgb1[1] * (1 - weight) + rgb2[1] * weight),
+        Math.round(rgb1[2] * (1 - weight) + rgb2[2] * weight)
+      ];
+    }
+
+    function rgbToHex([r, g, b]) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, v)).toString(16).padStart(2, '0')).join('');
+    }
+
+    function generateShadesFromHex(hex) {
+      const base = hexToRgb(hex);
+      const white = [255, 255, 255];
+      const black = [15, 23, 42];
+      const shades = {
+        50: mixRgb(base, white, 0.92).join(' '),
+        100: mixRgb(base, white, 0.84).join(' '),
+        200: mixRgb(base, white, 0.68).join(' '),
+        400: mixRgb(base, white, 0.24).join(' '),
+        500: mixRgb(base, white, 0.08).join(' '),
+        600: base.join(' '),
+        700: mixRgb(base, black, 0.18).join(' ')
+      };
+      const sidebarTinted = rgbToHex(mixRgb(base, [6, 10, 22], 0.78));
+      return { shades, sidebarTinted };
+    }
+
+    function isVeryLightHex(hex) {
+      if (!hex || typeof hex !== 'string') return false;
+      const [r, g, b] = hexToRgb(hex);
+      return (0.299 * r + 0.587 * g + 0.114 * b) > 225;
+    }
+
+    function getColorMeta(colorId) {
+      return state.colorCodes.find(c => c.id === colorId)
+        || { id: colorId || '', label: 'Sin etiqueta', bg: '#64748b', text: '#FFFFFF' };
+    }
+
+    async function hashPassword(password, salt) {
+      const data = new TextEncoder().encode(`${salt}:${password}`);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function getInitials(name, email) {
+      const src = (name || email || 'US').trim();
+      const parts = src.split(/\s+/);
+      if (parts.length >= 2) return (parts[0][0] + parts[1][0]).toUpperCase();
+      return src.slice(0, 2).toUpperCase();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-brand-400 shrink-0"></span><span>${escapeHtml(msg)}</span>`;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2800);
+    }
+
+    // Confirm Modal
+    let _confirmCallback = null;
+    function showConfirm(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      _confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeConfirm() {
+      const modal = document.getElementById('confirmModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      _confirmCallback = null;
+    }
+    document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+    document.getElementById('btnConfirmOk').addEventListener('click', () => {
+      if (_confirmCallback) _confirmCallback();
+      closeConfirm();
+    });
+
+    function setSyncStatus(status, color = 'bg-emerald-400') {
+      document.getElementById('syncStatusText').textContent = status;
+      const dot = document.getElementById('syncDot');
+      dot.className = `inline-block w-2 h-2 rounded-full shrink-0 ${color}`;
+    }
+
+    // ================= MOTOR DE TEMAS PERSONALIZABLES =================
+    function loadSavedTheme() {
+      try {
+        const raw = localStorage.getItem('fitcrm_theme_prefs');
+        if (raw) {
+          state.theme = { ...state.theme, ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+    }
+
+    function applyTheme(saveToCloud = false) {
+      const root = document.documentElement;
+      const isDark = state.theme.mode === 'dark';
+      root.classList.toggle('dark', isDark);
+
+      let shades, sidebarTinted, primaryHex;
+      if (state.theme.accent === 'custom') {
+        primaryHex = state.theme.customHex || '#4f46e5';
+        const gen = generateShadesFromHex(primaryHex);
+        shades = gen.shades;
+        sidebarTinted = gen.sidebarTinted;
+      } else {
+        const preset = THEME_PRESETS.find(p => p.id === state.theme.accent) || THEME_PRESETS[0];
+        shades = preset.shades;
+        sidebarTinted = preset.sidebarTinted;
+        primaryHex = preset.hex;
+      }
+
+      Object.entries(shades).forEach(([k, val]) => {
+        root.style.setProperty(`--brand-${k}`, val);
+      });
+
+      const sidebarBg = state.theme.sidebarStyle === 'tinted' ? sidebarTinted : '#0f172a';
+      root.style.setProperty('--sidebar-bg', sidebarBg);
+
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', isDark ? '#0b1120' : sidebarBg);
+
+      try {
+        localStorage.setItem('fitcrm_theme_prefs', JSON.stringify(state.theme));
+      } catch (e) {}
+
+      renderThemeModalUI();
+
+      if (saveToCloud && supabaseClient && state.user?.mode === 'supabase') {
+        supabaseClient.from('profiles').upsert({
+          id: state.user.id,
+          full_name: state.user.name || '',
+          theme_mode: state.theme.mode,
+          theme_accent: state.theme.accent,
+          custom_hex: state.theme.customHex,
+          sidebar_style: state.theme.sidebarStyle,
+          updated_at: new Date().toISOString()
+        }).then(({ error }) => {
+          if (error) console.warn('No se pudo guardar tema en Supabase:', error.message);
+        });
+      }
+    }
+
+    function renderThemeModalUI() {
+      // Mode buttons
+      document.querySelectorAll('.theme-mode-option').forEach(btn => {
+        const active = btn.dataset.themeMode === state.theme.mode;
+        btn.className = `theme-mode-option p-3 rounded-xl border text-left flex items-center gap-2.5 transition ${
+          active
+            ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 ring-1 ring-brand-500'
+            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-slate-300 dark:hover:border-slate-700'
+        }`;
+      });
+
+      // Swatches
+      const grid = document.getElementById('themeSwatchesGrid');
+      grid.innerHTML = THEME_PRESETS.map(p => {
+        const active = state.theme.accent === p.id;
+        return `
+          <button type="button" data-accent="${p.id}" class="theme-swatch-btn p-2.5 rounded-xl border text-left flex items-center gap-2 transition ${
+            active
+              ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 ring-1 ring-brand-500'
+              : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 hover:border-slate-300 dark:hover:border-slate-700'
+          }">
+            <span class="w-5 h-5 rounded-full shrink-0 shadow-sm flex items-center justify-center" style="background-color:${p.hex};">
+              ${active ? '<svg class="w-3 h-3 text-white" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+            </span>
+            <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">${p.name}</span>
+          </button>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('.theme-swatch-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.theme.accent = btn.dataset.accent;
+          applyTheme(true);
+        });
+      });
+
+      // Custom hex input
+      const hexInput = document.getElementById('customThemeColorInput');
+      const hexLabel = document.getElementById('customThemeHexLabel');
+      hexInput.value = state.theme.customHex || '#4f46e5';
+      hexLabel.textContent = (state.theme.customHex || '#4f46e5').toUpperCase();
+
+      // Sidebar style buttons
+      document.querySelectorAll('.sidebar-style-option').forEach(btn => {
+        const active = btn.dataset.sidebarStyle === state.theme.sidebarStyle;
+        btn.className = `sidebar-style-option px-3 py-2.5 rounded-xl border text-xs font-semibold transition flex items-center gap-2 ${
+          active
+            ? 'border-brand-600 bg-brand-50/70 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 ring-1 ring-brand-500'
+            : 'border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/60 text-slate-700 dark:text-slate-300 hover:border-slate-300'
+        }`;
+      });
+    }
+
+    function openThemeModal() {
+      closeSidebar();
+      renderThemeModalUI();
+      const modal = document.getElementById('themeModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeThemeModal() {
+      const modal = document.getElementById('themeModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnHeaderThemes').addEventListener('click', openThemeModal);
+    document.getElementById('btnSidebarThemes').addEventListener('click', openThemeModal);
+    document.getElementById('btnAuthOpenThemes').addEventListener('click', openThemeModal);
+    document.getElementById('btnCloseThemeModal').addEventListener('click', closeThemeModal);
+    document.getElementById('btnDoneThemeModal').addEventListener('click', closeThemeModal);
+    document.getElementById('themeModal').addEventListener('click', (e) => {
+      if (e.target.id === 'themeModal') closeThemeModal();
+    });
+
+    document.querySelectorAll('.theme-mode-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme.mode = btn.dataset.themeMode;
+        applyTheme(true);
+      });
+    });
+
+    document.querySelectorAll('.sidebar-style-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme.sidebarStyle = btn.dataset.sidebarStyle;
+        applyTheme(true);
+      });
+    });
+
+    document.getElementById('customThemeColorInput').addEventListener('input', (e) => {
+      state.theme.accent = 'custom';
+      state.theme.customHex = e.target.value;
+      applyTheme(false);
+    });
+    document.getElementById('customThemeColorInput').addEventListener('change', () => {
+      applyTheme(true);
+      showToast('Color personalizado aplicado');
+    });
+
+    document.getElementById('btnResetTheme').addEventListener('click', () => {
+      state.theme = { mode: 'light', accent: 'indigo', customHex: '#4f46e5', sidebarStyle: 'dark' };
+      applyTheme(true);
+      showToast('Tema restablecido');
+    });
+
+    document.getElementById('btnHeaderThemeMode').addEventListener('click', () => {
+      state.theme.mode = state.theme.mode === 'dark' ? 'light' : 'dark';
+      applyTheme(true);
+      showToast(state.theme.mode === 'dark' ? 'Modo oscuro activado' : 'Modo claro activado');
+    });
+
+    // ================= CONEXIÓN SUPABASE =================
+    function getStoredSupabaseConfig() {
+      if (SUPABASE_DEFAULTS.url && SUPABASE_DEFAULTS.anonKey) {
+        return { url: SUPABASE_DEFAULTS.url, anonKey: SUPABASE_DEFAULTS.anonKey };
+      }
+      return null;
+    }
+
+    function initSupabaseClient() {
+      if (authSubscription) {
+        authSubscription.unsubscribe();
+        authSubscription = null;
+      }
+      supabaseClient = null;
+      const cfg = getStoredSupabaseConfig();
+      if (cfg && cfg.url && cfg.anonKey) {
+        try {
+          supabaseClient = createClient(cfg.url.trim(), cfg.anonKey.trim(), {
+            auth: { persistSession: true, autoRefreshToken: true }
+          });
+        } catch (err) {
+          console.error('Error creando cliente Supabase:', err);
+          supabaseClient = null;
+        }
+      }
+      return Boolean(supabaseClient);
+    }
+
+    // ================= AUTENTICACIÓN (REGISTRO & LOG IN) =================
+    let activeAuthTab = 'login';
+
+    function switchAuthTab(tab) {
+      activeAuthTab = tab;
+      clearAuthAlert();
+      const isLogin = tab === 'login';
+      document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
+      document.getElementById('registerForm').classList.toggle('hidden', isLogin);
+      document.getElementById('authHeading').textContent = isLogin ? 'Bienvenido de vuelta' : 'Crea tu cuenta Sirinaphat';
+      document.getElementById('authSubheading').textContent = isLogin
+        ? 'Inicia sesión para acceder a tu calendario y rutinas.'
+        : 'Regístrate para guardar tus entrenamientos y temas personalizados.';
+
+      document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+        const active = btn.dataset.authTab === tab;
+        btn.className = `auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.auth-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchAuthTab(btn.dataset.authTab));
+    });
+
+    document.querySelectorAll('.toggle-pw-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const input = document.getElementById(btn.dataset.togglePw);
+        if (!input) return;
+        input.type = input.type === 'password' ? 'text' : 'password';
+      });
+    });
+
+    function showAuthAlert(msg, type = 'error') {
+      const el = document.getElementById('authAlert');
+      el.textContent = msg;
+      el.className = `rounded-xl p-3 text-xs sm:text-sm border ${
+        type === 'success'
+          ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+          : 'bg-red-50 dark:bg-red-500/15 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300'
+      }`;
+    }
+    function clearAuthAlert() {
+      document.getElementById('authAlert').classList.add('hidden');
+    }
+
+    function getLocalUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('fitcrm_local_users') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+    function saveLocalUsers(users) {
+      localStorage.setItem('fitcrm_local_users', JSON.stringify(users));
+    }
+
+    // Submit: INICIAR SESIÓN
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthAlert();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value;
+      const submitBtn = document.getElementById('btnLoginSubmit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Iniciando sesión...</span>';
+
+      try {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+          if (error) {
+            const msgLower = (error.message || '').toLowerCase();
+            if (msgLower.includes('email not confirmed')) {
+              showAuthAlert('Tu correo aún no ha sido verificado. Revisa tu bandeja de entrada o reenvía el correo de confirmación.');
+              openVerifyEmailModal(email);
+            } else {
+              showAuthAlert(error.message === 'Invalid login credentials'
+                ? 'Correo o contraseña incorrectos.'
+                : error.message);
+            }
+            return;
+          }
+          if (data.user) {
+            await enterAuthenticatedApp({
+              id: data.user.id,
+              email: data.user.email,
+              name: data.user.user_metadata?.full_name || data.user.email.split('@')[0],
+              mode: 'supabase'
+            });
+            showToast('¡Bienvenido de vuelta!');
+          }
+        } else {
+          // Modo Local (sin Supabase configurado aún)
+          const users = getLocalUsers();
+          const found = users.find(u => u.email === email);
+          if (!found) {
+            showAuthAlert('No existe una cuenta local con ese correo. Crea una cuenta en la pestaña "Crear Cuenta".');
+            return;
+          }
+          const hashed = await hashPassword(password, found.salt);
+          if (hashed !== found.passwordHash) {
+            showAuthAlert('Contraseña incorrecta.');
+            return;
+          }
+          const sessionUser = { id: found.id, email: found.email, name: found.name, mode: 'local' };
+          localStorage.setItem('fitcrm_local_session', JSON.stringify(sessionUser));
+          await enterAuthenticatedApp(sessionUser);
+          showToast('Sesión local iniciada');
+        }
+      } catch (err) {
+        showAuthAlert('Error al iniciar sesión: ' + (err.message || err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Iniciar sesión</span>';
+      }
+    });
+
+    // Submit: REGISTRO (CREAR CUENTA)
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAuthAlert();
+      const name = document.getElementById('registerName').value.trim();
+      const email = document.getElementById('registerEmail').value.trim().toLowerCase();
+      const password = document.getElementById('registerPassword').value;
+      const confirmPw = document.getElementById('registerPasswordConfirm').value;
+
+      if (password.length < 6) {
+        showAuthAlert('La contraseña debe tener al menos 6 caracteres.');
+        return;
+      }
+      if (password !== confirmPw) {
+        showAuthAlert('Las contraseñas no coinciden.');
+        return;
+      }
+
+      const submitBtn = document.getElementById('btnRegisterSubmit');
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Creando cuenta...</span>';
+
+      try {
+        if (supabaseClient) {
+          const { data, error } = await supabaseClient.auth.signUp({
+            email,
+            password,
+            options: {
+              data: { full_name: name },
+              emailRedirectTo: window.location.origin + window.location.pathname
+            }
+          });
+          if (error) {
+            showAuthAlert(error.message);
+            return;
+          }
+          if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            showAuthAlert('Este correo ya está registrado. Intenta iniciar sesión.');
+            return;
+          }
+          if (data.session && data.user) {
+            await enterAuthenticatedApp({
+              id: data.user.id,
+              email: data.user.email,
+              name: name || data.user.email.split('@')[0],
+              mode: 'supabase'
+            });
+            showToast('¡Cuenta creada correctamente!');
+          } else {
+            document.getElementById('registerForm').reset();
+            showAuthAlert(`Te enviamos un correo de verificación a ${email}. Confirma tu cuenta desde el enlace antes de iniciar sesión.`, 'success');
+            openVerifyEmailModal(email);
+            showToast('Correo de verificación enviado');
+          }
+        } else {
+          // Registro en Modo Local
+          const users = getLocalUsers();
+          if (users.some(u => u.email === email)) {
+            showAuthAlert('Ya existe una cuenta registrada con ese correo.');
+            return;
+          }
+          const salt = crypto.randomUUID();
+          const passwordHash = await hashPassword(password, salt);
+          const newUser = {
+            id: `local_${Date.now()}`,
+            name,
+            email,
+            salt,
+            passwordHash,
+            createdAt: new Date().toISOString()
+          };
+          users.push(newUser);
+          saveLocalUsers(users);
+          const sessionUser = { id: newUser.id, email: newUser.email, name: newUser.name, mode: 'local' };
+          localStorage.setItem('fitcrm_local_session', JSON.stringify(sessionUser));
+          await enterAuthenticatedApp(sessionUser);
+          showToast('¡Cuenta creada correctamente!');
+        }
+      } catch (err) {
+        showAuthAlert('Error al registrarse: ' + (err.message || err));
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Crear mi cuenta</span>';
+      }
+    });
+
+    // Modal de Notificación de Verificación de Correo
+    let pendingVerifyEmail = '';
+    let resendCooldownTimer = null;
+
+    function openVerifyEmailModal(email) {
+      pendingVerifyEmail = email || '';
+      document.getElementById('verifyEmailAddress').textContent = pendingVerifyEmail;
+      const modal = document.getElementById('verifyEmailModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeVerifyEmailModal() {
+      const modal = document.getElementById('verifyEmailModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('verifyEmailModal').addEventListener('click', (e) => {
+      if (e.target.id === 'verifyEmailModal') closeVerifyEmailModal();
+    });
+
+    document.getElementById('btnVerifyGoLogin').addEventListener('click', () => {
+      closeVerifyEmailModal();
+      switchAuthTab('login');
+      if (pendingVerifyEmail) {
+        document.getElementById('loginEmail').value = pendingVerifyEmail;
+      }
+      showAuthAlert(`Verifica el enlace enviado a ${pendingVerifyEmail} y luego inicia sesión.`, 'success');
+    });
+
+    document.getElementById('btnResendVerification').addEventListener('click', async () => {
+      if (!supabaseClient || !pendingVerifyEmail) return;
+      const btn = document.getElementById('btnResendVerification');
+      btn.disabled = true;
+      btn.textContent = 'Enviando...';
+      try {
+        const { error } = await supabaseClient.auth.resend({
+          type: 'signup',
+          email: pendingVerifyEmail,
+          options: { emailRedirectTo: window.location.origin + window.location.pathname }
+        });
+        if (error) {
+          showToast(error.message || 'No se pudo reenviar el correo');
+          btn.disabled = false;
+          btn.textContent = 'Reenviar correo';
+          return;
+        }
+        showToast('Correo de verificación reenviado');
+        let seconds = 60;
+        clearInterval(resendCooldownTimer);
+        btn.textContent = `Reenviar (${seconds}s)`;
+        resendCooldownTimer = setInterval(() => {
+          seconds--;
+          if (seconds <= 0) {
+            clearInterval(resendCooldownTimer);
+            btn.disabled = false;
+            btn.textContent = 'Reenviar correo';
+          } else {
+            btn.textContent = `Reenviar (${seconds}s)`;
+          }
+        }, 1000);
+      } catch (err) {
+        showToast('Error al reenviar el correo');
+        btn.disabled = false;
+        btn.textContent = 'Reenviar correo';
+      }
+    });
+
+    // Recuperar contraseña
+    document.getElementById('btnForgotPassword').addEventListener('click', async () => {
+      clearAuthAlert();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      if (!email) {
+        showAuthAlert('Escribe tu correo electrónico arriba para enviarte el enlace de recuperación.');
+        return;
+      }
+      if (!supabaseClient) {
+        showAuthAlert('La recuperación por correo no está disponible en este momento.');
+        return;
+      }
+      try {
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + window.location.pathname
+        });
+        if (error) {
+          showAuthAlert(error.message);
+        } else {
+          showAuthAlert('Te enviamos un correo para restablecer tu contraseña.', 'success');
+        }
+      } catch (err) {
+        showAuthAlert('No se pudo enviar el correo de recuperación.');
+      }
+    });
+
+    // Cerrar Sesión
+    document.getElementById('btnLogout').addEventListener('click', () => {
+      showConfirm('Cerrar sesión', '¿Deseas cerrar tu sesión actual?', async () => {
+        if (supabaseClient && state.user?.mode === 'supabase') {
+          try { await supabaseClient.auth.signOut(); } catch (e) {}
+        }
+        localStorage.removeItem('fitcrm_local_session');
+        state.user = null;
+        resetWorkspaceData();
+        showAuthView();
+        showToast('Sesión cerrada');
+      });
+    });
+
+    function showAuthView() {
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+    }
+
+    function showAppShell() {
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+    }
+
+    function resetWorkspaceData() {
+      state.days = {};
+      state.weekNotes = {};
+      state.notes = [];
+      state.routines = [];
+      state.colorCodes = [...DEFAULT_COLOR_CODES];
+    }
+
+    async function enterAuthenticatedApp(userObj) {
+      state.user = userObj;
+      document.getElementById('sidebarUserName').textContent = userObj.name || 'Usuario';
+      document.getElementById('sidebarUserEmail').textContent = userObj.email || '';
+      document.getElementById('sidebarUserAvatar').textContent = getInitials(userObj.name, userObj.email);
+      document.getElementById('displayUserId').textContent = `${userObj.name ? userObj.name + ' · ' : ''}${userObj.email}`;
+
+      showAppShell();
+      loadLocalBackupForUser();
+      renderAll();
+
+      if (userObj.mode === 'supabase' && supabaseClient) {
+        await pullAllDataFromSupabase();
+      } else {
+        setSyncStatus('Modo local', 'bg-amber-400');
+      }
+    }
+
+    async function bootstrapAuthSession() {
+      initSupabaseClient();
+
+      if (supabaseClient) {
+        const { data } = await supabaseClient.auth.getSession();
+        if (data?.session?.user) {
+          const u = data.session.user;
+          await enterAuthenticatedApp({
+            id: u.id,
+            email: u.email,
+            name: u.user_metadata?.full_name || u.email.split('@')[0],
+            mode: 'supabase'
+          });
+        } else {
+          showAuthView();
+        }
+
+        const { data: listener } = supabaseClient.auth.onAuthStateChange(async (event, session) => {
+          if (event === 'SIGNED_OUT') {
+            state.user = null;
+            showAuthView();
+          } else if (event === 'SIGNED_IN' && session?.user && state.user?.id !== session.user.id) {
+            const u = session.user;
+            await enterAuthenticatedApp({
+              id: u.id,
+              email: u.email,
+              name: u.user_metadata?.full_name || u.email.split('@')[0],
+              mode: 'supabase'
+            });
+          }
+        });
+        authSubscription = listener?.subscription || null;
+      } else {
+        // Verificar sesión local existente
+        try {
+          const raw = localStorage.getItem('fitcrm_local_session');
+          if (raw) {
+            const sessionUser = JSON.parse(raw);
+            if (sessionUser?.id && sessionUser?.email) {
+              await enterAuthenticatedApp(sessionUser);
+              return;
+            }
+          }
+        } catch (e) {}
+        showAuthView();
+      }
+    }
+
+    // ================= PERSISTENCIA LOCAL + SUPABASE POSTGRES =================
+    function getBackupStorageKey() {
+      return state.user?.id ? `fitcrm_data_${state.user.id}` : 'calendario_ejercicio_backup';
+    }
+
+    function saveLocalBackup() {
+      const payload = JSON.stringify({
+        days: state.days,
+        weekNotes: state.weekNotes,
+        notes: state.notes,
+        routines: state.routines,
+        colorCodes: state.colorCodes
+      });
+      try {
+        localStorage.setItem(getBackupStorageKey(), payload);
+        localStorage.setItem('calendario_ejercicio_backup', payload);
+      } catch (e) {}
+    }
+
+    function purgeLegacyLocalDataOnce() {
+      try {
+        if (localStorage.getItem('fitcrm_clean_v2') === 'done') return;
+        const keysToDelete = [];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k === 'calendario_ejercicio_backup' || (k && k.startsWith('fitcrm_data_'))) {
+            keysToDelete.push(k);
+          }
+        }
+        keysToDelete.forEach(k => localStorage.removeItem(k));
+        localStorage.setItem('fitcrm_clean_v2', 'done');
+      } catch (e) {}
+    }
+
+    function loadLocalBackupForUser() {
+      resetWorkspaceData();
+      try {
+        const raw = localStorage.getItem(getBackupStorageKey());
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed.days) state.days = parsed.days;
+        if (parsed.weekNotes) state.weekNotes = parsed.weekNotes;
+        if (Array.isArray(parsed.notes)) state.notes = parsed.notes;
+        if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
+        if (Array.isArray(parsed.colorCodes)) state.colorCodes = parsed.colorCodes;
+      } catch (e) {}
+    }
+
+    async function pullAllDataFromSupabase() {
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      const uid = state.user.id;
+      setSyncStatus('Sincronizando...', 'bg-amber-400 animate-pulse');
+
+      try {
+        const [profRes, daysRes, wnRes, notesRes, routRes, colRes] = await Promise.all([
+          supabaseClient.from('profiles').select('*').eq('id', uid).maybeSingle(),
+          supabaseClient.from('exercise_days').select('*').eq('user_id', uid),
+          supabaseClient.from('week_notes').select('*').eq('user_id', uid),
+          supabaseClient.from('notes').select('*').eq('user_id', uid).order('note_date', { ascending: false }),
+          supabaseClient.from('routines').select('*').eq('user_id', uid),
+          supabaseClient.from('color_codes').select('*').eq('user_id', uid).order('sort_order', { ascending: true })
+        ]);
+
+        const firstErr = [profRes, daysRes, wnRes, notesRes, routRes, colRes].find(r => r.error)?.error;
+        if (firstErr) {
+          console.error('Supabase fetch error:', firstErr);
+          setSyncStatus('Error de sincronización', 'bg-red-400');
+          showToast('No se pudieron cargar los datos de la nube.');
+          return;
+        }
+
+        if (profRes.data) {
+          if (profRes.data.full_name) {
+            state.user.name = profRes.data.full_name;
+            document.getElementById('sidebarUserName').textContent = state.user.name;
+            document.getElementById('sidebarUserAvatar').textContent = getInitials(state.user.name, state.user.email);
+          }
+          state.theme = {
+            mode: profRes.data.theme_mode || state.theme.mode,
+            accent: profRes.data.theme_accent || state.theme.accent,
+            customHex: profRes.data.custom_hex || state.theme.customHex,
+            sidebarStyle: profRes.data.sidebar_style || state.theme.sidebarStyle
+          };
+          applyTheme(false);
+        }
+
+        const daysMap = {};
+        (daysRes.data || []).forEach(r => {
+          daysMap[r.date_key] = { text: r.activity_text || '', colorId: r.color_id || '' };
+        });
+        state.days = daysMap;
+
+        const wnMap = {};
+        (wnRes.data || []).forEach(r => {
+          wnMap[r.week_key] = r.note_text || '';
+        });
+        state.weekNotes = wnMap;
+
+        state.notes = (notesRes.data || []).map(r => ({
+          id: r.id,
+          date: r.note_date,
+          category: r.category,
+          status: r.status,
+          text: r.note_text
+        }));
+
+        state.routines = (routRes.data || []).map(r => ({
+          id: r.id,
+          name: r.name,
+          details: r.details,
+          notes: r.notes || ''
+        }));
+
+        if (colRes.data && colRes.data.length > 0) {
+          state.colorCodes = colRes.data.map(r => ({
+            id: r.id,
+            label: r.label,
+            bg: r.bg,
+            text: r.text_color
+          }));
+        } else {
+          state.colorCodes = [...DEFAULT_COLOR_CODES];
+        }
+
+        saveLocalBackup();
+        renderAll();
+        setSyncStatus('Sincronizado', 'bg-emerald-400');
+      } catch (err) {
+        console.error(err);
+        setSyncStatus('Sin conexión (local)', 'bg-amber-400');
+      }
+    }
+
+    async function pushAllStateToSupabase() {
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      const uid = state.user.id;
+      const nowIso = new Date().toISOString();
+      setSyncStatus('Subiendo...', 'bg-amber-400 animate-pulse');
+      try {
+        const dayRows = Object.entries(state.days).map(([date_key, v]) => ({
+          user_id: uid, date_key, activity_text: v.text || '', color_id: v.colorId || '', updated_at: nowIso
+        }));
+        const wnRows = Object.entries(state.weekNotes).map(([week_key, note_text]) => ({
+          user_id: uid, week_key, note_text: note_text || '', updated_at: nowIso
+        }));
+        const noteRows = state.notes.map(n => ({
+          user_id: uid, id: n.id, note_date: n.date, category: n.category, status: n.status, note_text: n.text, updated_at: nowIso
+        }));
+        const routineRows = state.routines.map(r => ({
+          user_id: uid, id: r.id, name: r.name, details: r.details, notes: r.notes || '', updated_at: nowIso
+        }));
+        const colorRows = state.colorCodes.map((c, idx) => ({
+          user_id: uid, id: c.id, label: c.label, bg: c.bg, text_color: c.text, sort_order: idx, updated_at: nowIso
+        }));
+
+        const tasks = [];
+        if (dayRows.length) tasks.push(supabaseClient.from('exercise_days').upsert(dayRows));
+        if (wnRows.length) tasks.push(supabaseClient.from('week_notes').upsert(wnRows));
+        if (noteRows.length) tasks.push(supabaseClient.from('notes').upsert(noteRows));
+        if (routineRows.length) tasks.push(supabaseClient.from('routines').upsert(routineRows));
+        if (colorRows.length) tasks.push(supabaseClient.from('color_codes').upsert(colorRows));
+        await Promise.all(tasks);
+        setSyncStatus('Sincronizado', 'bg-emerald-400');
+      } catch (e) {
+        console.error(e);
+        setSyncStatus('Error al subir', 'bg-red-400');
+      }
+    }
+
+    async function dbUpsertDay(dateKey, payload) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Guardando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('exercise_days').upsert({
+        user_id: state.user.id,
+        date_key: dateKey,
+        activity_text: payload.text || '',
+        color_id: payload.colorId || '',
+        updated_at: new Date().toISOString()
+      });
+      setSyncStatus(error ? 'Error red (local)' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbDeleteDay(dateKey) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Actualizando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('exercise_days').delete().eq('user_id', state.user.id).eq('date_key', dateKey);
+      setSyncStatus(error ? 'Error red' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbUpsertWeekNote(weekKey, text) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Guardando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('week_notes').upsert({
+        user_id: state.user.id,
+        week_key: weekKey,
+        note_text: text,
+        updated_at: new Date().toISOString()
+      });
+      setSyncStatus(error ? 'Error red (local)' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbUpsertNote(noteObj) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Guardando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('notes').upsert({
+        user_id: state.user.id,
+        id: noteObj.id,
+        note_date: noteObj.date,
+        category: noteObj.category,
+        status: noteObj.status,
+        note_text: noteObj.text,
+        updated_at: new Date().toISOString()
+      });
+      setSyncStatus(error ? 'Error red (local)' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbDeleteNote(id) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Actualizando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('notes').delete().eq('user_id', state.user.id).eq('id', id);
+      setSyncStatus(error ? 'Error red' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbUpsertRoutine(r) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Guardando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('routines').upsert({
+        user_id: state.user.id,
+        id: r.id,
+        name: r.name,
+        details: r.details,
+        notes: r.notes || '',
+        updated_at: new Date().toISOString()
+      });
+      setSyncStatus(error ? 'Error red (local)' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbDeleteRoutine(id) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Actualizando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('routines').delete().eq('user_id', state.user.id).eq('id', id);
+      setSyncStatus(error ? 'Error red' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbSyncColorCodes() {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Guardando...', 'bg-amber-400 animate-pulse');
+      const rows = state.colorCodes.map((c, idx) => ({
+        user_id: state.user.id,
+        id: c.id,
+        label: c.label,
+        bg: c.bg,
+        text_color: c.text,
+        sort_order: idx,
+        updated_at: new Date().toISOString()
+      }));
+      const { error } = await supabaseClient.from('color_codes').upsert(rows);
+      setSyncStatus(error ? 'Error red (local)' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    async function dbDeleteColorCode(id) {
+      saveLocalBackup();
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      setSyncStatus('Actualizando...', 'bg-amber-400 animate-pulse');
+      const { error } = await supabaseClient.from('color_codes').delete().eq('user_id', state.user.id).eq('id', id);
+      setSyncStatus(error ? 'Error red' : 'Sincronizado', error ? 'bg-red-400' : 'bg-emerald-400');
+    }
+
+    document.getElementById('btnManualSync').addEventListener('click', async () => {
+      if (supabaseClient && state.user?.mode === 'supabase') {
+        await pullAllDataFromSupabase();
+        showToast('Datos sincronizados');
+      } else {
+        saveLocalBackup();
+        showToast('Respaldo actualizado');
+      }
+    });
+
+    // ================= SIDEBAR DRAWER (MOBILE & TABLET) =================
+    const sidebarEl = document.getElementById('crmSidebar');
+    const backdropEl = document.getElementById('sidebarBackdrop');
+
+    function openSidebar() {
+      sidebarEl.classList.remove('-translate-x-full');
+      backdropEl.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden', 'lg:overflow-auto');
+    }
+    function closeSidebar() {
+      sidebarEl.classList.add('-translate-x-full');
+      backdropEl.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden', 'lg:overflow-auto');
+    }
+    document.getElementById('btnOpenSidebar').addEventListener('click', openSidebar);
+    document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
+    backdropEl.addEventListener('click', closeSidebar);
+
+    function updateNavBadges() {
+      document.getElementById('badgeDaysCount').textContent = Object.keys(state.days).length;
+      document.getElementById('badgeNotesCount').textContent = state.notes.length;
+      document.getElementById('badgeRoutinesCount').textContent = state.routines.length;
+    }
+
+    // ================= RENDER: FILTROS & KPI METRICS =================
+    function renderLegendFilters() {
+      const container = document.getElementById('colorLegendFilters');
+      const entries = Object.values(state.days);
+
+      const allBtn = `
+        <button data-filter="all" class="filter-chip px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 flex items-center gap-1.5 ${
+          state.activeColorFilter === 'all'
+            ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
+            : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
+        }">
+          <span>Todos</span>
+          <span class="text-[10px] opacity-80">${entries.length}</span>
+        </button>`;
+
+      const chips = state.colorCodes.map(c => {
+        const count = entries.filter(e => e.colorId === c.id).length;
+        const isActive = state.activeColorFilter === c.id;
+        const lightBorder = isVeryLightHex(c.bg) ? 'border-slate-300 dark:border-slate-500' : 'border-black/10';
+        return `
+          <button data-filter="${c.id}" class="filter-chip px-2.5 py-1.5 rounded-full text-xs font-medium border transition shrink-0 flex items-center gap-1.5 ${
+            isActive
+              ? 'ring-2 ring-brand-500 ring-offset-1 dark:ring-offset-slate-900 border-brand-500 bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 font-semibold'
+              : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
+          }">
+            <span class="w-2.5 h-2.5 rounded-full border ${lightBorder} shrink-0" style="background-color:${c.bg};"></span>
+            <span class="whitespace-nowrap">${escapeHtml(c.label)}</span>
+            ${count > 0 ? `<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-semibold">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+
+      const emptyHint = state.colorCodes.length === 0
+        ? `<button type="button" id="btnQuickCreateFirstColor" class="px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition shrink-0">+ Crear primera etiqueta de color</button>`
+        : '';
+
+      container.innerHTML = allBtn + chips + emptyHint;
+
+      const quickBtn = document.getElementById('btnQuickCreateFirstColor');
+      if (quickBtn) quickBtn.addEventListener('click', openColorsModal);
+
+      container.querySelectorAll('.filter-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeColorFilter = btn.dataset.filter;
+          renderLegendFilters();
+          renderCalendar();
+        });
+      });
+    }
+
+    function renderStats() {
+      const entries = Object.values(state.days);
+      const total = entries.length;
+      const count = id => entries.filter(e => e.colorId === id).length;
+      const pct = val => total > 0 ? Math.round((val / total) * 100) : 0;
+
+      const container = document.getElementById('statsContainer');
+
+      const totalCard = `
+        <button type="button" data-kpi-filter="all" class="kpi-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Total Días</span>
+            <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            </div>
+          </div>
+          <div class="mt-2 flex items-baseline justify-between gap-1">
+            <span class="text-2xl font-bold tracking-tight text-brand-600 dark:text-brand-400">${total}</span>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Registrados</span>
+          </div>
+        </button>`;
+
+      if (state.colorCodes.length === 0) {
+        container.className = 'grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5';
+        container.innerHTML = totalCard + `
+          <button type="button" data-kpi-nav="notas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Notas</span>
+              <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              </div>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between gap-1">
+              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">${state.notes.length}</span>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Bitácora</span>
+            </div>
+          </button>
+          <button type="button" data-kpi-nav="rutinas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Rutinas</span>
+              <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" /></svg>
+              </div>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between gap-1">
+              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">${state.routines.length}</span>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Plantillas</span>
+            </div>
+          </button>
+          <button type="button" id="kpiCreateColorBtn" class="text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-3.5 shadow-crm hover:border-brand-400 dark:hover:border-brand-500 transition">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Etiquetas</span>
+              <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              </div>
+            </div>
+            <div class="mt-2 flex items-baseline justify-between gap-1">
+              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">0</span>
+              <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 truncate">+ Agregar</span>
+            </div>
+          </button>
+        `;
+        container.querySelectorAll('.kpi-nav-card').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.kpiNav));
+        });
+        const createColorKpi = document.getElementById('kpiCreateColorBtn');
+        if (createColorKpi) createColorKpi.addEventListener('click', openColorsModal);
+      } else {
+        container.className = 'grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5';
+        const dynamicCards = state.colorCodes.slice(0, 5).map(c => {
+          const val = count(c.id);
+          const lightBorder = isVeryLightHex(c.bg) ? 'border-slate-300 dark:border-slate-500' : 'border-black/10';
+          return `
+            <button type="button" data-kpi-filter="${c.id}" class="kpi-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">${escapeHtml(c.label)}</span>
+                <span class="w-4 h-4 rounded-full border ${lightBorder} shrink-0" style="background-color:${c.bg};"></span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between gap-1">
+                <span class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">${val}</span>
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${pct(val)}% del total</span>
+              </div>
+            </button>
+          `;
+        }).join('');
+        container.innerHTML = totalCard + dynamicCards;
+      }
+
+      container.querySelectorAll('.kpi-card').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const f = btn.dataset.kpiFilter;
+          state.activeColorFilter = (state.activeColorFilter === f) ? 'all' : f;
+          renderLegendFilters();
+          renderCalendar();
+        });
+      });
+    }
+
+    // ================= RENDER: CALENDARIO (CARDS + TABLE) =================
+    function updateViewSwitcherUI() {
+      const cardsEl = document.getElementById('calendarCardsContainer');
+      const tableEl = document.getElementById('calendarTableContainer');
+      const isCards = state.calendarView === 'cards';
+
+      cardsEl.classList.toggle('hidden', !isCards);
+      tableEl.classList.toggle('hidden', isCards);
+
+      document.querySelectorAll('.view-mode-btn').forEach(btn => {
+        const active = btn.dataset.view === state.calendarView;
+        btn.className = `view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.calendarView = btn.dataset.view;
+        try { localStorage.setItem('fitcrm_calendar_view', state.calendarView); } catch (e) {}
+        updateViewSwitcherUI();
+        renderCalendar();
+      });
+    });
+
+    function dayMatchesSearch(record, meta, dateKey, shortDate) {
+      if (!state.searchQuery) return true;
+      const q = state.searchQuery.toLowerCase();
+      return (record?.text || '').toLowerCase().includes(q)
+        || (meta?.label || '').toLowerCase().includes(q)
+        || dateKey.includes(q)
+        || shortDate.toLowerCase().includes(q);
+    }
+
+    function renderCalendar() {
+      updateViewSwitcherUI();
+      const firstWeekMonday = addDays(BASE_MONDAY, state.startWeekOffset * 7);
+      const lastWeekMonday = addDays(firstWeekMonday, (state.numWeeks - 1) * 7);
+      document.getElementById('rangeLabel').textContent =
+        `${formatShortDate(firstWeekMonday)} ${firstWeekMonday.getFullYear()} — ${formatShortDate(addDays(lastWeekMonday, 6))} ${lastWeekMonday.getFullYear()}`;
+
+      if (state.calendarView === 'cards') {
+        renderCalendarCards(firstWeekMonday);
+      } else {
+        renderCalendarTable(firstWeekMonday);
+      }
+    }
+
+    function renderCalendarCards(firstWeekMonday) {
+      const container = document.getElementById('calendarCardsContainer');
+      let html = '';
+
+      for (let w = 0; w < state.numWeeks; w++) {
+        const monday = addDays(firstWeekMonday, w * 7);
+        const sunday = addDays(monday, 6);
+        const weekKey = toDateStr(monday);
+        const weekNumber = state.startWeekOffset + w + 1;
+        const weekLabel = weekNumber >= 1 ? `Semana ${weekNumber}` : `Historial ${Math.abs(weekNumber)}`;
+        const monthName = MONTHS_ES[monday.getMonth()].toUpperCase();
+        const noteVal = state.weekNotes[weekKey] || '';
+
+        let registeredInWeek = 0;
+        let hasTodayInWeek = false;
+        let daysHtml = '';
+
+        for (let d = 0; d < 7; d++) {
+          const dateObj = addDays(monday, d);
+          const dateKey = toDateStr(dateObj);
+          const shortDate = formatShortDate(dateObj);
+          const isToday = dateKey === TODAY_STR;
+          if (isToday) hasTodayInWeek = true;
+
+          const record = state.days[dateKey];
+          if (record) registeredInWeek++;
+
+          const colorId = record?.colorId || '';
+          const meta = getColorMeta(colorId);
+          const filterDimmed = state.activeColorFilter !== 'all' && state.activeColorFilter !== colorId;
+          const searchDimmed = state.searchQuery && !dayMatchesSearch(record, meta, dateKey, shortDate);
+          const dimmed = filterDimmed || searchDimmed;
+
+          const accentBarColor = record ? meta.bg : '#cbd5e1';
+          const lightSwatchBorder = isVeryLightHex(meta.bg) ? 'border border-slate-300' : '';
+
+          daysHtml += `
+            <button type="button" data-date="${dateKey}" class="day-cell w-full text-left rounded-xl border transition p-3 flex items-center justify-between gap-3 active:scale-[0.99] ${
+              isToday
+                ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-500/10 ring-1 ring-brand-500/40'
+                : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
+            } ${dimmed ? 'opacity-25' : ''}">
+              <div class="flex items-center gap-3 min-w-0 flex-1">
+                <span class="w-1.5 h-10 rounded-full shrink-0 ${record && isVeryLightHex(meta.bg) ? 'ring-1 ring-slate-300 dark:ring-slate-600' : ''}" style="background-color:${accentBarColor};"></span>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${WEEKDAYS_ES[d]}</span>
+                    <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">${shortDate}</span>
+                    ${isToday ? '<span class="px-1.5 py-0.5 rounded-md bg-brand-600 text-white text-[9px] font-bold uppercase tracking-wider">Hoy</span>' : ''}
+                  </div>
+                  <p class="text-xs sm:text-sm mt-0.5 truncate ${record?.text ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-400 dark:text-slate-500 italic'}">
+                    ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : 'Sin actividad — tocar para registrar')}
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${record
+                  ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold max-w-[110px] truncate ${lightSwatchBorder}" style="background-color:${meta.bg}; color:${meta.text};">${escapeHtml(meta.label)}</span>`
+                  : `<span class="px-2 py-1 rounded-lg text-[11px] font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/10">+ Registrar</span>`
+                }
+                <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </div>
+            </button>
+          `;
+        }
+
+        const progressPct = Math.round((registeredInWeek / 7) * 100);
+        html += `
+          <article class="bg-white dark:bg-crm-darkCard rounded-2xl border ${hasTodayInWeek ? 'border-brand-300 dark:border-brand-500/50' : 'border-slate-200/90 dark:border-slate-800'} shadow-crm overflow-hidden">
+            <div class="px-4 py-3 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${hasTodayInWeek ? 'bg-brand-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${weekLabel}</span>
+                <div>
+                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${formatShortDate(monday)} — ${formatShortDate(sunday)}</span>
+                  <span class="text-[11px] text-slate-400 ml-1">${monthName} ${monday.getFullYear()}</span>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <div class="w-16 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                  <div class="h-full rounded-full bg-brand-500 transition-all" style="width:${progressPct}%;"></div>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${registeredInWeek}/7</span>
+              </div>
+            </div>
+
+            <div class="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+              ${daysHtml}
+              <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 flex flex-col justify-between">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+                  Nota de la semana
+                </label>
+                <textarea data-week="${weekKey}" rows="2" placeholder="Objetivo o resumen semanal..." class="week-note-input w-full bg-transparent text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none resize-none">${escapeHtml(noteVal)}</textarea>
+              </div>
+            </div>
+          </article>
+        `;
+      }
+
+      container.innerHTML = html;
+      bindCalendarInteractions(container);
+    }
+
+    function renderCalendarTable(firstWeekMonday) {
+      const tbody = document.getElementById('calendarBody');
+      let html = '';
+
+      for (let w = 0; w < state.numWeeks; w++) {
+        const monday = addDays(firstWeekMonday, w * 7);
+        const weekKey = toDateStr(monday);
+        const weekNumber = state.startWeekOffset + w + 1;
+        const weekLabel = weekNumber >= 1 ? `S${weekNumber}` : `H${Math.abs(weekNumber)}`;
+        const monthName = MONTHS_ES[monday.getMonth()].toUpperCase();
+        const noteVal = state.weekNotes[weekKey] || '';
+
+        let daysHtml = '';
+        for (let d = 0; d < 7; d++) {
+          const dateObj = addDays(monday, d);
+          const dateKey = toDateStr(dateObj);
+          const shortDate = formatShortDate(dateObj);
+          const isToday = dateKey === TODAY_STR;
+          const record = state.days[dateKey];
+          const colorId = record?.colorId || '';
+          const meta = getColorMeta(colorId);
+          const filterDimmed = state.activeColorFilter !== 'all' && state.activeColorFilter !== colorId;
+          const searchDimmed = state.searchQuery && !dayMatchesSearch(record, meta, dateKey, shortDate);
+          const dimmed = filterDimmed || searchDimmed;
+
+          const isLightColor = record && isVeryLightHex(meta.bg);
+          const cellStyle = record ? `background-color: ${meta.bg}; color: ${meta.text};` : '';
+
+          const emptyClasses = !record
+            ? 'bg-slate-50/70 dark:bg-slate-900/50 text-slate-400 dark:text-slate-500 border-dashed border-slate-200 dark:border-slate-700/80 hover:border-brand-400 hover:text-brand-600 dark:hover:text-brand-400'
+            : (isLightColor ? 'border-slate-300 dark:border-slate-500 shadow-sm' : 'border-black/10 shadow-sm');
+
+          daysHtml += `
+            <td class="p-1.5 align-top border-l border-slate-200/70 dark:border-slate-800 ${dimmed ? 'opacity-20' : ''}">
+              <button type="button" data-date="${dateKey}" class="day-cell w-full min-h-[82px] rounded-xl p-2.5 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md border ${emptyClasses} ${isToday ? 'today-ring' : ''}" style="${cellStyle}">
+                <div class="flex items-center justify-between w-full text-[11px] font-semibold">
+                  <span class="${record ? 'opacity-90' : 'text-slate-500 dark:text-slate-400'}">${shortDate}</span>
+                  ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-bold uppercase tracking-wider">Hoy</span>' : ''}
+                </div>
+                <div class="text-xs font-medium leading-snug mt-1.5 line-clamp-2 break-words">
+                  ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : '+ Registrar')}
+                </div>
+              </button>
+            </td>
+          `;
+        }
+
+        html += `
+          <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
+            <td class="sticky-col-notes p-2 align-top border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-crm-darkCard">
+              <textarea data-week="${weekKey}" rows="3" placeholder="Notas de la semana..." class="week-note-input w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none">${escapeHtml(noteVal)}</textarea>
+            </td>
+            <td class="sticky-col-week p-2 align-middle text-center border-r border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
+              <div class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-500/15 text-xs font-bold text-brand-700 dark:text-brand-400">${weekLabel}</div>
+              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mt-1">${monthName}</div>
+              <div class="text-[10px] text-slate-400 dark:text-slate-500">${monday.getFullYear()}</div>
+            </td>
+            ${daysHtml}
+          </tr>
+        `;
+      }
+
+      tbody.innerHTML = html;
+      bindCalendarInteractions(tbody);
+    }
+
+    function bindCalendarInteractions(root) {
+      root.querySelectorAll('.day-cell').forEach(btn => {
+        btn.addEventListener('click', () => openDayModal(btn.dataset.date));
+      });
+
+      root.querySelectorAll('.week-note-input').forEach(area => {
+        area.addEventListener('change', (e) => {
+          const wk = e.target.dataset.week;
+          const val = e.target.value.trim();
+          state.weekNotes[wk] = val;
+          dbUpsertWeekNote(wk, val);
+          showToast('Nota semanal guardada');
+        });
+      });
+    }
+
+    // ================= MODAL / DRAWER DE DÍA =================
+    function openDayModal(dateKey) {
+      state.selectedDayKey = dateKey;
+      const existing = state.days[dateKey];
+      state.selectedColorId = existing ? (existing.colorId || '') : (state.colorCodes[0]?.id || '');
+
+      document.getElementById('modalDayTitle').textContent = existing ? 'Editar actividad' : 'Registrar actividad';
+      document.getElementById('modalDaySubtitle').textContent = dateKey === TODAY_STR ? `${dateKey} · HOY` : dateKey;
+      document.getElementById('modalDayText').value = existing ? (existing.text || '') : '';
+      document.getElementById('btnClearDay').classList.toggle('hidden', !existing);
+
+      const routineSelect = document.getElementById('modalRoutineSelect');
+      routineSelect.innerHTML = '<option value="">-- Seleccionar plantilla --</option>' +
+        state.routines.map(r => `<option value="${escapeHtml(r.name)}">${escapeHtml(r.name)}</option>`).join('');
+
+      renderModalColorPicker();
+      const modal = document.getElementById('dayModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeDayModal() {
+      const modal = document.getElementById('dayModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function renderModalColorPicker() {
+      const container = document.getElementById('modalColorPicker');
+      if (state.colorCodes.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-2 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 p-4 text-center space-y-2">
+            <p class="text-xs text-slate-500 dark:text-slate-400">Aún no tienes códigos de color creados.</p>
+            <button type="button" id="btnInlineCreateColor" class="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-400 text-xs font-semibold hover:bg-brand-100 transition">+ Crear etiqueta de color</button>
+          </div>
+        `;
+        const inlineBtn = document.getElementById('btnInlineCreateColor');
+        if (inlineBtn) {
+          inlineBtn.addEventListener('click', () => {
+            closeDayModal();
+            openColorsModal();
+          });
+        }
+        return;
+      }
+
+      container.innerHTML = state.colorCodes.map(c => {
+        const active = state.selectedColorId === c.id;
+        const lightBorder = isVeryLightHex(c.bg) ? 'border-slate-300' : 'border-black/10';
+        return `
+          <button type="button" data-color="${c.id}" class="modal-color-btn px-3 py-2.5 rounded-xl text-xs font-semibold text-left flex items-center gap-2 border transition ${
+            active
+              ? 'ring-2 ring-brand-500 ring-offset-1 dark:ring-offset-slate-900 border-brand-500 shadow-sm'
+              : `${lightBorder} opacity-90 hover:opacity-100`
+          }" style="background-color:${c.bg}; color:${c.text};">
+            <span class="truncate flex-1">${escapeHtml(c.label)}</span>
+            ${active ? '<svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.modal-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedColorId = btn.dataset.color;
+          renderModalColorPicker();
+        });
+      });
+    }
+
+    document.getElementById('modalRoutineSelect').addEventListener('change', (e) => {
+      if (e.target.value) document.getElementById('modalDayText').value = e.target.value;
+    });
+
+    document.getElementById('btnSaveDay').addEventListener('click', () => {
+      const key = state.selectedDayKey;
+      if (!key) return;
+      const text = document.getElementById('modalDayText').value.trim();
+      const payload = { text, colorId: state.selectedColorId };
+      state.days[key] = payload;
+      dbUpsertDay(key, payload);
+      renderCalendar();
+      renderStats();
+      renderLegendFilters();
+      renderHistory();
+      updateNavBadges();
+      closeDayModal();
+      showToast('Día guardado correctamente');
+    });
+
+    document.getElementById('btnClearDay').addEventListener('click', () => {
+      const key = state.selectedDayKey;
+      if (!key) return;
+      showConfirm('Borrar registro', `¿Deseas borrar el registro del día ${key}?`, () => {
+        delete state.days[key];
+        dbDeleteDay(key);
+        renderCalendar();
+        renderStats();
+        renderLegendFilters();
+        renderHistory();
+        updateNavBadges();
+        closeDayModal();
+        showToast('Registro eliminado');
+      });
+    });
+
+    document.getElementById('btnCloseDayModal').addEventListener('click', closeDayModal);
+    document.getElementById('btnCancelDay').addEventListener('click', closeDayModal);
+    document.getElementById('dayModal').addEventListener('click', (e) => {
+      if (e.target.id === 'dayModal') closeDayModal();
+    });
+    document.getElementById('btnDayModalManageColors').addEventListener('click', () => {
+      closeDayModal();
+      openColorsModal();
+    });
+
+    const triggerQuickToday = () => {
+      closeSidebar();
+      openDayModal(TODAY_STR);
+    };
+    document.getElementById('btnHeaderQuickLog').addEventListener('click', triggerQuickToday);
+    document.getElementById('btnSidebarQuickLog').addEventListener('click', triggerQuickToday);
+
+    // ================= GESTIÓN DE CÓDIGOS DE COLORES =================
+    function openColorsModal() {
+      closeSidebar();
+      resetColorForm();
+      renderColorsManageList();
+      const modal = document.getElementById('colorsModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+    function closeColorsModal() {
+      const modal = document.getElementById('colorsModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+    function resetColorForm() {
+      document.getElementById('colorEditId').value = '';
+      document.getElementById('colorLabelInput').value = '';
+      document.getElementById('colorBgInput').value = '#4f46e5';
+      document.getElementById('colorTextInput').value = '#FFFFFF';
+      document.getElementById('btnSaveColor').textContent = '+ Agregar';
+      document.getElementById('btnCancelColorEdit').classList.add('hidden');
+    }
+
+    function renderColorsManageList() {
+      const list = document.getElementById('colorsManageList');
+      if (state.colorCodes.length === 0) {
+        list.innerHTML = '<p class="text-xs text-slate-400 col-span-full text-center py-6">No hay códigos de colores.</p>';
+        return;
+      }
+      list.innerHTML = state.colorCodes.map(c => `
+        <div class="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-8 h-8 rounded-lg border border-slate-300 dark:border-slate-600 shrink-0 shadow-sm" style="background-color:${c.bg};"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-slate-800 dark:text-white truncate">${escapeHtml(c.label)}</div>
+              <div class="text-[10px] font-mono text-slate-400">${c.bg.toUpperCase()}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" data-edit-color="${c.id}" class="edit-color-btn px-2.5 py-1.5 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 transition">Editar</button>
+            <button type="button" data-del-color="${c.id}" class="del-color-btn px-2.5 py-1.5 rounded-lg bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-[11px] font-medium text-red-600 dark:text-red-400 transition">Borrar</button>
+          </div>
+        </div>
+      `).join('');
+
+      list.querySelectorAll('.edit-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.colorCodes.find(x => x.id === btn.dataset.editColor);
+          if (!item) return;
+          document.getElementById('colorEditId').value = item.id;
+          document.getElementById('colorLabelInput').value = item.label;
+          document.getElementById('colorBgInput').value = item.bg;
+          document.getElementById('colorTextInput').value = item.text;
+          document.getElementById('btnSaveColor').textContent = 'Guardar';
+          document.getElementById('btnCancelColorEdit').classList.remove('hidden');
+        });
+      });
+
+      list.querySelectorAll('.del-color-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.delColor;
+          const item = state.colorCodes.find(x => x.id === id);
+          if (!item) return;
+          showConfirm('Borrar código de color', `¿Deseas eliminar "${item.label}"?`, () => {
+            state.colorCodes = state.colorCodes.filter(x => x.id !== id);
+            if (state.activeColorFilter === id) state.activeColorFilter = 'all';
+            dbDeleteColorCode(id);
+            renderColorsManageList();
+            renderLegendFilters();
+            renderStats();
+            renderCalendar();
+            renderHistory();
+            showToast('Código de color eliminado');
+          });
+        });
+      });
+    }
+
+    document.getElementById('btnManageColors').addEventListener('click', openColorsModal);
+    document.getElementById('btnSidebarColors').addEventListener('click', openColorsModal);
+    document.getElementById('btnCloseColorsModal').addEventListener('click', closeColorsModal);
+    document.getElementById('btnCancelColorEdit').addEventListener('click', resetColorForm);
+    document.getElementById('colorsModal').addEventListener('click', (e) => {
+      if (e.target.id === 'colorsModal') closeColorsModal();
+    });
+
+    document.getElementById('colorForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('colorEditId').value;
+      const id = editId || `c_${Date.now()}`;
+      const payload = {
+        label: document.getElementById('colorLabelInput').value.trim(),
+        bg: document.getElementById('colorBgInput').value,
+        text: document.getElementById('colorTextInput').value
+      };
+      if (editId) {
+        const idx = state.colorCodes.findIndex(x => x.id === editId);
+        if (idx >= 0) state.colorCodes[idx] = { id, ...payload };
+      } else {
+        state.colorCodes.push({ id, ...payload });
+      }
+      dbSyncColorCodes();
+      resetColorForm();
+      renderColorsManageList();
+      renderLegendFilters();
+      renderStats();
+      renderCalendar();
+      renderHistory();
+      showToast(editId ? 'Color actualizado' : 'Nuevo color agregado');
+    });
+
+    // ================= RENDER: NOTAS =================
+    function openNoteForm(item = null) {
+      const card = document.getElementById('noteFormCard');
+      card.classList.remove('hidden');
+      if (item) {
+        document.getElementById('noteFormTitle').textContent = 'Editar observación';
+        document.getElementById('noteEditId').value = item.id;
+        document.getElementById('noteDate').value = item.date;
+        document.getElementById('noteCategory').value = item.category;
+        document.getElementById('noteStatus').value = item.status;
+        document.getElementById('noteText').value = item.text;
+      } else {
+        document.getElementById('noteFormTitle').textContent = 'Nueva nota / observación';
+        document.getElementById('noteForm').reset();
+        document.getElementById('noteEditId').value = '';
+        document.getElementById('noteDate').value = TODAY_STR;
+      }
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('noteText').focus();
+    }
+
+    function closeNoteForm() {
+      document.getElementById('noteFormCard').classList.add('hidden');
+      document.getElementById('noteForm').reset();
+      document.getElementById('noteEditId').value = '';
+      document.getElementById('noteDate').value = TODAY_STR;
+    }
+
+    document.getElementById('btnToggleNoteForm').addEventListener('click', () => openNoteForm(null));
+    document.getElementById('btnCloseNoteForm').addEventListener('click', closeNoteForm);
+    document.getElementById('btnCancelNoteEdit').addEventListener('click', closeNoteForm);
+
+    function updateNoteFilterChipsUI() {
+      document.querySelectorAll('.note-status-chip').forEach(btn => {
+        const active = btn.dataset.noteStatus === state.activeNoteStatusFilter;
+        btn.className = `note-status-chip px-3 py-1 rounded-full text-xs font-semibold transition shrink-0 ${
+          active
+            ? 'bg-brand-600 text-white shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.note-status-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeNoteStatusFilter = btn.dataset.noteStatus;
+        renderNotes();
+      });
+    });
+
+    function renderNotes() {
+      updateNoteFilterChipsUI();
+      const list = document.getElementById('notesList');
+      const q = state.searchQuery.toLowerCase();
+
+      const filtered = state.notes.filter(n => {
+        const statusOk = state.activeNoteStatusFilter === 'all' || n.status === state.activeNoteStatusFilter;
+        const searchOk = !q
+          || (n.text || '').toLowerCase().includes(q)
+          || (n.category || '').toLowerCase().includes(q)
+          || (n.status || '').toLowerCase().includes(q)
+          || (n.date || '').includes(q);
+        return statusOk && searchOk;
+      });
+
+      document.getElementById('notesCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'nota' : 'notas'}`;
+
+      if (filtered.length === 0) {
+        list.innerHTML = `
+          <div class="p-10 text-center space-y-2">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No hay observaciones para mostrar</p>
+            <p class="text-xs text-slate-400">Usa el botón "Nueva observación" para registrar una nota.</p>
+          </div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(n => {
+        const badgeStyle = n.status === 'Resuelto'
+          ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-500/30'
+          : n.status === 'Pendiente'
+            ? 'bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-200 dark:border-amber-500/30'
+            : 'bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-500/30';
+        const dotColor = n.status === 'Resuelto' ? 'bg-emerald-500' : n.status === 'Pendiente' ? 'bg-amber-500' : 'bg-sky-500';
+
+        return `
+          <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition">
+            <div class="space-y-1.5 min-w-0">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="font-mono font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/10 px-2 py-0.5 rounded-md">${escapeHtml(n.date)}</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(n.category)}</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-medium ${badgeStyle}">
+                  <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
+                  ${escapeHtml(n.status)}
+                </span>
+              </div>
+              <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(n.text)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
+              <button data-edit="${n.id}" class="note-edit-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">Editar</button>
+              <button data-del="${n.id}" class="note-del-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold text-red-600 dark:text-red-400 transition">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.note-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = state.notes.find(x => x.id === btn.dataset.edit);
+          if (item) openNoteForm(item);
+        });
+      });
+
+      list.querySelectorAll('.note-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.del;
+          showConfirm('Eliminar nota', '¿Deseas eliminar esta observación de tu bitácora?', () => {
+            state.notes = state.notes.filter(x => x.id !== id);
+            dbDeleteNote(id);
+            renderNotes();
+            renderStats();
+            updateNavBadges();
+            showToast('Nota eliminada');
+          });
+        });
+      });
+    }
+
+    document.getElementById('noteDate').value = TODAY_STR;
+    document.getElementById('noteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('noteEditId').value;
+      const id = editId || `n_${Date.now()}`;
+      const noteObj = {
+        id,
+        date: document.getElementById('noteDate').value,
+        category: document.getElementById('noteCategory').value.trim() || 'General',
+        status: document.getElementById('noteStatus').value,
+        text: document.getElementById('noteText').value.trim()
+      };
+      if (editId) {
+        const idx = state.notes.findIndex(x => x.id === editId);
+        if (idx >= 0) state.notes[idx] = noteObj;
+      } else {
+        state.notes.unshift(noteObj);
+      }
+      dbUpsertNote(noteObj);
+      closeNoteForm();
+      renderNotes();
+      renderStats();
+      updateNavBadges();
+      showToast(editId ? 'Nota actualizada' : 'Nota guardada');
+    });
+
+    // ================= RENDER: RUTINAS =================
+    function openRoutineForm(item = null) {
+      const card = document.getElementById('routineFormCard');
+      card.classList.remove('hidden');
+      if (item) {
+        document.getElementById('routineFormTitle').textContent = 'Editar rutina';
+        document.getElementById('routineEditId').value = item.id;
+        document.getElementById('routineName').value = item.name || '';
+        document.getElementById('routineDetails').value = item.details || '';
+        document.getElementById('routineNotes').value = item.notes || '';
+      } else {
+        document.getElementById('routineFormTitle').textContent = 'Nueva rutina en blanco';
+        document.getElementById('routineForm').reset();
+        document.getElementById('routineEditId').value = '';
+      }
+      card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      document.getElementById('routineName').focus();
+    }
+
+    function closeRoutineForm() {
+      document.getElementById('routineFormCard').classList.add('hidden');
+      document.getElementById('routineForm').reset();
+      document.getElementById('routineEditId').value = '';
+    }
+
+    document.getElementById('btnToggleRoutineForm').addEventListener('click', () => openRoutineForm(null));
+    document.getElementById('btnCancelRoutineEdit').addEventListener('click', closeRoutineForm);
+
+    function renderRoutines() {
+      const grid = document.getElementById('routinesGrid');
+      const q = state.searchQuery.toLowerCase();
+      const filtered = state.routines.filter(r => !q
+        || (r.name || '').toLowerCase().includes(q)
+        || (r.details || '').toLowerCase().includes(q)
+        || (r.notes || '').toLowerCase().includes(q)
+      );
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-10 text-center col-span-full space-y-2">
+            <div class="w-12 h-12 rounded-2xl bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 mx-auto flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              </svg>
+            </div>
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">${state.routines.length === 0 ? 'Aún no tienes plantillas de rutinas' : 'Sin coincidencias'}</p>
+            <p class="text-xs text-slate-400">Haz clic en <strong>"Nueva rutina"</strong> para crear una plantilla reutilizable.</p>
+          </div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => `
+        <article class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm hover:shadow-crm-md hover:border-brand-300 dark:hover:border-brand-500/40 p-4 sm:p-5 flex flex-col justify-between gap-4 transition">
+          <div class="space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug">${escapeHtml(r.name)}</h3>
+              <span class="px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-400 text-[10px] font-bold uppercase shrink-0">Plantilla</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-100 dark:border-slate-800">${escapeHtml(r.details)}</p>
+            ${r.notes ? `<p class="text-xs text-slate-500 dark:text-slate-400 italic px-1">Nota: ${escapeHtml(r.notes)}</p>` : ''}
+          </div>
+          <div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
+            <button data-apply="${r.id}" class="routine-apply-btn px-3 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition">
+              Aplicar a Hoy
+            </button>
+            <div class="flex items-center gap-1.5">
+              <button data-edit="${r.id}" class="routine-edit-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+                Editar
+              </button>
+              <button data-del="${r.id}" class="routine-del-btn px-2.5 py-2 rounded-xl text-xs font-semibold text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 transition">
+                Borrar
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      grid.querySelectorAll('.routine-apply-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.routines.find(x => x.id === btn.dataset.apply);
+          if (!r) return;
+          const payload = { text: r.name, colorId: state.colorCodes[0]?.id || '' };
+          state.days[TODAY_STR] = payload;
+          dbUpsertDay(TODAY_STR, payload);
+          renderCalendar();
+          renderStats();
+          renderLegendFilters();
+          renderHistory();
+          updateNavBadges();
+          showToast(`"${r.name}" aplicada a Hoy`);
+        });
+      });
+
+      grid.querySelectorAll('.routine-edit-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const r = state.routines.find(x => x.id === btn.dataset.edit);
+          if (r) openRoutineForm(r);
+        });
+      });
+
+      grid.querySelectorAll('.routine-del-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.del;
+          const r = state.routines.find(x => x.id === id);
+          showConfirm('Borrar rutina', `¿Deseas eliminar la rutina "${r?.name || ''}"?`, () => {
+            state.routines = state.routines.filter(x => x.id !== id);
+            dbDeleteRoutine(id);
+            renderRoutines();
+            renderStats();
+            updateNavBadges();
+            showToast('Rutina eliminada');
+          });
+        });
+      });
+    }
+
+    document.getElementById('routineForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('routineEditId').value;
+      const id = editId || `r_${Date.now()}`;
+      const routineObj = {
+        id,
+        name: document.getElementById('routineName').value.trim(),
+        details: document.getElementById('routineDetails').value.trim(),
+        notes: document.getElementById('routineNotes').value.trim()
+      };
+      if (editId) {
+        const idx = state.routines.findIndex(x => x.id === editId);
+        if (idx >= 0) state.routines[idx] = routineObj;
+      } else {
+        state.routines.push(routineObj);
+      }
+      dbUpsertRoutine(routineObj);
+      closeRoutineForm();
+      renderRoutines();
+      renderStats();
+      updateNavBadges();
+      showToast(editId ? 'Rutina actualizada' : 'Rutina guardada');
+    });
+
+    // ================= RENDER: HISTORIAL Y EXPORTACIÓN =================
+    function renderHistory() {
+      const container = document.getElementById('historyList');
+      const q = state.searchQuery.toLowerCase();
+      const keys = Object.keys(state.days).sort().reverse().filter(k => {
+        if (!q) return true;
+        const d = state.days[k];
+        const meta = getColorMeta(d.colorId);
+        return k.includes(q) || (d.text || '').toLowerCase().includes(q) || (meta.label || '').toLowerCase().includes(q);
+      });
+
+      document.getElementById('historyTotalBadge').textContent = `${keys.length} ${keys.length === 1 ? 'registro' : 'registros'}`;
+
+      if (keys.length === 0) {
+        container.innerHTML = '<p class="text-sm text-slate-400 col-span-full text-center py-6">Aún no hay registros guardados. Empieza en Calendario o importa un respaldo JSON.</p>';
+        return;
+      }
+
+      container.innerHTML = keys.slice(0, 90).map(k => {
+        const d = state.days[k];
+        const meta = getColorMeta(d.colorId);
+        const lightBorder = isVeryLightHex(meta.bg) ? 'border border-slate-300' : '';
+        return `
+          <button type="button" data-history-date="${k}" class="history-item-btn text-left p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60 hover:bg-white dark:hover:bg-slate-800 hover:border-brand-300 dark:hover:border-brand-500/40 flex items-center justify-between gap-3 transition">
+            <div class="min-w-0">
+              <div class="text-xs font-mono font-bold text-brand-600 dark:text-brand-400">${k}</div>
+              <div class="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 mt-0.5 truncate">${escapeHtml(d.text || meta.label)}</div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold shrink-0 max-w-[115px] truncate ${lightBorder}" style="background-color:${meta.bg}; color:${meta.text};">${escapeHtml(meta.label)}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.history-item-btn').forEach(btn => {
+        btn.addEventListener('click', () => openDayModal(btn.dataset.historyDate));
+      });
+    }
+
+    document.getElementById('btnExportJSON').addEventListener('click', () => {
+      const data = JSON.stringify({
+        days: state.days,
+        weekNotes: state.weekNotes,
+        notes: state.notes,
+        routines: state.routines,
+        colorCodes: state.colorCodes
+      }, null, 2);
+      const blob = new Blob([data], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `respaldo-calendario-ejercicio-${TODAY_STR}.json`;
+      a.click();
+      showToast('Respaldo JSON exportado');
+    });
+
+    document.getElementById('btnExportCSV').addEventListener('click', () => {
+      const rows = [['Fecha', 'Actividad', 'Codigo_Color']];
+      Object.keys(state.days).sort().forEach(k => {
+        const d = state.days[k];
+        const meta = getColorMeta(d.colorId);
+        rows.push([k, `"${(d.text || '').replace(/"/g, '""')}"`, `"${meta.label.replace(/"/g, '""')}"`]);
+      });
+      const csv = rows.map(r => r.join(',')).join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `calendario-ejercicio-${TODAY_STR}.csv`;
+      a.click();
+      showToast('Archivo CSV exportado para Excel');
+    });
+
+    document.getElementById('inputImportJSON').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed.days) state.days = { ...state.days, ...parsed.days };
+          if (parsed.weekNotes) state.weekNotes = { ...state.weekNotes, ...parsed.weekNotes };
+          if (Array.isArray(parsed.notes)) state.notes = parsed.notes;
+          if (Array.isArray(parsed.routines)) state.routines = parsed.routines;
+          if (Array.isArray(parsed.colorCodes) && parsed.colorCodes.length > 0) state.colorCodes = parsed.colorCodes;
+          saveLocalBackup();
+          if (supabaseClient && state.user?.mode === 'supabase') {
+            await pushAllStateToSupabase();
+          }
+          renderAll();
+          showToast('Respaldo importado con éxito');
+        } catch (err) {
+          showToast('Error al leer el archivo JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // ================= NAVEGACIÓN CRM & BÚSQUEDA GLOBAL =================
+    const TAB_META = {
+      calendario: { breadcrumb: 'Calendario', title: 'Calendario de Actividades' },
+      notas: { breadcrumb: 'Bitácora', title: 'Bitácora de Notas' },
+      rutinas: { breadcrumb: 'Playbooks', title: 'Plantillas de Rutinas' },
+      historial: { breadcrumb: 'Datos', title: 'Historial y Respaldo' }
+    };
+
+    function switchTab(target) {
+      state.activeTab = target;
+      const meta = TAB_META[target] || TAB_META.calendario;
+      document.getElementById('headerBreadcrumb').textContent = meta.breadcrumb;
+      document.getElementById('headerPageTitle').textContent = meta.title;
+
+      document.querySelectorAll('.sidebar-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === target;
+        btn.className = `nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition ${
+          active
+            ? 'bg-brand-600/25 text-white border border-brand-500/40 shadow-sm'
+            : 'text-slate-300 hover:bg-white/10 hover:text-white border border-transparent'
+        }`;
+      });
+
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === target;
+        btn.className = `nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+          active
+            ? 'text-brand-600 dark:text-brand-400'
+            : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
+        }`;
+      });
+
+      ['calendario', 'notas', 'rutinas', 'historial'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      });
+
+      closeSidebar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    const desktopSearch = document.getElementById('globalSearchInput');
+    const mobileSearch = document.getElementById('mobileSearchInput');
+    function handleSearchChange(val) {
+      state.searchQuery = val.trim();
+      if (desktopSearch.value !== val) desktopSearch.value = val;
+      if (mobileSearch.value !== val) mobileSearch.value = val;
+      renderCalendar();
+      renderNotes();
+      renderRoutines();
+      renderHistory();
+    }
+    desktopSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
+    mobileSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
+
+    document.getElementById('btnPrevWeeks').addEventListener('click', () => {
+      state.startWeekOffset -= 4;
+      renderCalendar();
+    });
+    document.getElementById('btnNextWeeks').addEventListener('click', () => {
+      state.startWeekOffset += 4;
+      renderCalendar();
+    });
+    document.getElementById('btnGoToday').addEventListener('click', () => {
+      state.startWeekOffset = 0;
+      renderCalendar();
+    });
+
+    // Modal de Configuración PWA / Render
+    const openConfig = () => {
+      closeSidebar();
+      const modal = document.getElementById('configModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+    const closeConfig = () => {
+      const modal = document.getElementById('configModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    };
+    document.getElementById('btnSidebarConfig').addEventListener('click', openConfig);
+    document.getElementById('btnCloseConfigModal').addEventListener('click', closeConfig);
+    document.getElementById('btnOkConfigModal').addEventListener('click', closeConfig);
+    document.getElementById('configModal').addEventListener('click', (e) => {
+      if (e.target.id === 'configModal') closeConfig();
+    });
+
+    // Tecla Escape cierra modales
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closeDayModal();
+        closeColorsModal();
+        closeThemeModal();
+        closeVerifyEmailModal();
+        closeConfig();
+        closeConfirm();
+        closeSidebar();
+      }
+    });
+
+    function renderAll() {
+      switchTab(state.activeTab);
+      updateNavBadges();
+      renderLegendFilters();
+      renderStats();
+      renderCalendar();
+      renderNotes();
+      renderRoutines();
+      renderHistory();
+    }
+
+    document.getElementById('btnClearAllData').addEventListener('click', () => {
+      showConfirm(
+        'Limpiar todos los datos',
+        'Esto eliminará todos los días registrados, notas semanales, bitácora, rutinas y códigos de color. ¿Deseas continuar?',
+        async () => {
+          resetWorkspaceData();
+          state.activeColorFilter = 'all';
+          saveLocalBackup();
+          if (supabaseClient && state.user?.mode === 'supabase') {
+            const uid = state.user.id;
+            setSyncStatus('Limpiando...', 'bg-amber-400 animate-pulse');
+            try {
+              await Promise.all([
+                supabaseClient.from('exercise_days').delete().eq('user_id', uid),
+                supabaseClient.from('week_notes').delete().eq('user_id', uid),
+                supabaseClient.from('notes').delete().eq('user_id', uid),
+                supabaseClient.from('routines').delete().eq('user_id', uid),
+                supabaseClient.from('color_codes').delete().eq('user_id', uid)
+              ]);
+              setSyncStatus('Sincronizado', 'bg-emerald-400');
+            } catch (err) {
+              console.error(err);
+              setSyncStatus('Error al limpiar nube', 'bg-red-400');
+            }
+          }
+          renderAll();
+          showToast('Todos los datos fueron limpiados');
+        }
+      );
+    });
+
+    // ================= ARRANQUE INICIAL =================
+    purgeLegacyLocalDataOnce();
+    loadSavedTheme();
+    applyTheme(false);
+    bootstrapAuthSession();
+  </script>
+</body>
+</html>
