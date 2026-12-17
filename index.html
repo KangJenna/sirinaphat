@@ -1925,13 +1925,41 @@
       }
     }
 
+    function parseAuthCallbackParams() {
+      const hashStr = (window.location.hash || '').replace(/^#/, '');
+      const searchStr = (window.location.search || '').replace(/^\?/, '');
+      const hashParams = new URLSearchParams(hashStr);
+      const queryParams = new URLSearchParams(searchStr);
+
+      const error = hashParams.get('error') || queryParams.get('error');
+      const errorCode = hashParams.get('error_code') || queryParams.get('error_code');
+      const errorDesc = hashParams.get('error_description') || queryParams.get('error_description');
+      const type = hashParams.get('type') || queryParams.get('type');
+      const hasToken = Boolean(hashParams.get('access_token') || queryParams.get('code'));
+
+      return { error, errorCode, errorDesc, type, hasToken };
+    }
+
+    function cleanAuthUrlBar() {
+      if (window.location.hash || window.location.search) {
+        try {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        } catch (e) {}
+      }
+    }
+
     async function bootstrapAuthSession() {
       initSupabaseClient();
+      const callbackInfo = parseAuthCallbackParams();
 
       if (supabaseClient) {
         const { data } = await supabaseClient.auth.getSession();
         if (data?.session?.user) {
           const u = data.session.user;
+          if (callbackInfo.hasToken) {
+            cleanAuthUrlBar();
+            showToast('¡Correo verificado! Bienvenido a Sirinaphat');
+          }
           await enterAuthenticatedApp({
             id: u.id,
             email: u.email,
@@ -1940,6 +1968,13 @@
           });
         } else {
           showAuthView();
+          if (callbackInfo.error) {
+            cleanAuthUrlBar();
+            const msg = callbackInfo.errorCode === 'otp_expired'
+              ? 'El enlace de verificación expiró o ya fue utilizado. Inicia sesión o reenvía un nuevo correo de confirmación.'
+              : (callbackInfo.errorDesc || 'El enlace de verificación no es válido. Intenta iniciar sesión o solicitar uno nuevo.');
+            showAuthAlert(msg);
+          }
         }
 
         const { data: listener } = supabaseClient.auth.onAuthStateChange(async (event, session) => {
@@ -1947,6 +1982,7 @@
             state.user = null;
             showAuthView();
           } else if (event === 'SIGNED_IN' && session?.user && state.user?.id !== session.user.id) {
+            cleanAuthUrlBar();
             const u = session.user;
             await enterAuthenticatedApp({
               id: u.id,
