@@ -102,16 +102,22 @@
       scrollbar-width: none;
     }
 
-    /* Sticky left columns in CRM desktop/tablet calendar table */
-    .sticky-col-notes {
-      position: sticky;
-      left: 0;
-      z-index: 20;
-    }
-    .sticky-col-week {
-      position: sticky;
-      left: 184px;
-      z-index: 20;
+    /* Sticky left columns in CRM desktop/tablet calendar table only (>= 768px) */
+    @media (min-width: 768px) {
+      .sticky-col-notes {
+        position: sticky;
+        left: 0;
+        z-index: 20;
+      }
+      .sticky-col-week {
+        position: sticky;
+        left: 184px;
+        z-index: 20;
+        box-shadow: 4px 0 10px -4px rgba(15, 23, 42, 0.14);
+      }
+      html.dark .sticky-col-week {
+        box-shadow: 4px 0 12px -4px rgba(0, 0, 0, 0.55);
+      }
     }
 
     /* Today highlight ring driven by active theme */
@@ -145,9 +151,9 @@
       }
     }
 
-    /* Prevent iOS auto-zoom on form focus */
+    /* Prevent iOS auto-zoom on form focus (except compact table week notes) */
     @media (max-width: 767px) {
-      input, select, textarea {
+      input, select, textarea:not(.week-note-input) {
         font-size: 16px !important;
       }
     }
@@ -634,26 +640,30 @@
 
             <!-- VIEW B: CRM DATA TABLE MATRIX -->
             <div id="calendarTableContainer" class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm overflow-hidden hidden">
+              <div class="md:hidden px-3.5 py-2 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                <span>Desliza horizontalmente para ver los días</span>
+                <span class="text-brand-600 dark:text-brand-400 font-semibold">← →</span>
+              </div>
               <div class="overflow-x-auto">
-                <table class="w-full border-collapse text-left min-w-[1040px]">
+                <table class="w-full border-separate border-spacing-0 text-left min-w-[920px] md:min-w-[1040px]">
                   <thead>
-                    <tr class="bg-slate-50 dark:bg-slate-900/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
-                      <th class="sticky-col-notes px-3.5 py-3 w-[184px] min-w-[184px] border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+                    <tr class="bg-slate-50 dark:bg-slate-900 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <th class="sticky-col-notes px-3 py-3 w-[156px] min-w-[156px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">
                         Notas Semanales
                       </th>
-                      <th class="sticky-col-week px-2.5 py-3 w-[78px] min-w-[78px] border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center">
+                      <th class="sticky-col-week px-2 py-3 w-[72px] min-w-[72px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center">
                         Semana
                       </th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Lunes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Martes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Miércoles</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Jueves</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Viernes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Sábado</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%]">Domingo</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Lunes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Martes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Miércoles</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Jueves</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Viernes</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Sábado</th>
+                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Domingo</th>
                     </tr>
                   </thead>
-                  <tbody id="calendarBody" class="divide-y divide-slate-200/80 dark:divide-slate-800 text-xs sm:text-sm"></tbody>
+                  <tbody id="calendarBody" class="text-xs sm:text-sm"></tbody>
                 </table>
               </div>
             </div>
@@ -2656,7 +2666,7 @@
             : (isLightColor ? 'border-slate-300 dark:border-slate-500 shadow-sm' : 'border-black/10 shadow-sm');
 
           daysHtml += `
-            <td class="p-1.5 align-top border-l border-slate-200/70 dark:border-slate-800 ${dimmed ? 'opacity-20' : ''}">
+            <td class="p-1.5 align-top border-b border-l border-slate-200/70 dark:border-slate-800 ${dimmed ? 'opacity-20' : ''}">
               <button type="button" data-date="${dateKey}" class="day-cell w-full min-h-[82px] rounded-xl p-2.5 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md border ${emptyClasses} ${isToday ? 'today-ring' : ''}" style="${cellStyle}">
                 <div class="flex items-center justify-between w-full text-[11px] font-semibold">
                   <span class="${record ? 'opacity-90' : 'text-slate-500 dark:text-slate-400'}">${shortDate}</span>
@@ -2672,10 +2682,10 @@
 
         html += `
           <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
-            <td class="sticky-col-notes p-2 align-top border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-crm-darkCard">
+            <td class="sticky-col-notes p-2 align-top w-[156px] min-w-[156px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-crm-darkCard">
               <textarea data-week="${weekKey}" rows="3" placeholder="Notas de la semana..." class="week-note-input w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none">${escapeHtml(noteVal)}</textarea>
             </td>
-            <td class="sticky-col-week p-2 align-middle text-center border-r border-slate-200/80 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/80">
+            <td class="sticky-col-week p-2 align-middle text-center w-[72px] min-w-[72px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
               <div class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-500/15 text-xs font-bold text-brand-700 dark:text-brand-400">${weekLabel}</div>
               <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mt-1">${monthName}</div>
               <div class="text-[10px] text-slate-400 dark:text-slate-500">${monday.getFullYear()}</div>
