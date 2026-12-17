@@ -9,6 +9,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Sirinaphat" />
   <title>Sirinaphat — Calendario de Ejercicio</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/jpeg" href="./logo.jpg" />
+  <link rel="apple-touch-icon" href="./logo.jpg" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -185,26 +188,21 @@
       <div class="absolute -bottom-28 -right-20 w-[420px] h-[420px] rounded-full bg-brand-500/20 blur-3xl pointer-events-none"></div>
 
       <div class="relative z-10 flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center shadow-lg shadow-brand-600/30">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <rect x="3" y="4" width="18" height="18" rx="3" />
-            <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-linecap="round" />
-          </svg>
-        </div>
+        <img src="./logo.jpg" alt="Sirinaphat" class="w-11 h-11 rounded-2xl object-cover shadow-lg ring-1 ring-white/20 shrink-0" />
         <div>
           <div class="flex items-center gap-2">
             <span class="text-lg font-bold tracking-tight">Sirinaphat</span>
             <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/25 text-brand-200 border border-brand-400/30">PWA</span>
           </div>
-          <p class="text-xs text-slate-400">Gestión inteligente de ejercicio</p>
+          <p class="text-xs text-slate-400" data-i18n="appSubtitle">Gestión inteligente de ejercicio</p>
         </div>
       </div>
 
       <div class="relative z-10 space-y-6 max-w-md">
-        <h2 class="text-3xl xl:text-4xl font-bold leading-tight tracking-tight">
-          Tu calendario de entrenamiento, con potencia de <span class="text-brand-400">CRM</span>.
+        <h2 class="text-3xl xl:text-4xl font-bold leading-tight tracking-tight" data-i18n="heroTitle">
+          Tu calendario de entrenamiento, con potencia de CRM.
         </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">
+        <p class="text-sm text-slate-300 leading-relaxed" data-i18n="heroDesc">
           Organiza tus rutinas, notas semanales, seguimiento diario y métricas sincronizadas en la nube.
         </p>
 
@@ -213,50 +211,48 @@
             <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343" /></svg>
             </span>
-            <span>Temas y colores 100% personalizables en modo claro u oscuro</span>
+            <span data-i18n="heroFeat1">Temas y colores 100% personalizables en modo claro u oscuro</span>
           </div>
           <div class="flex items-center gap-3 text-sm text-slate-200">
             <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" /></svg>
             </span>
-            <span>Cuenta personal privada con sincronización segura</span>
+            <span data-i18n="heroFeat2">Cuenta personal privada con sincronización segura</span>
           </div>
           <div class="flex items-center gap-3 text-sm text-slate-200">
             <span class="w-8 h-8 rounded-xl bg-brand-500/20 border border-brand-400/30 text-brand-400 flex items-center justify-center shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" /></svg>
             </span>
-            <span>Diseño adaptable para smartphone, tablet y escritorio</span>
+            <span data-i18n="heroFeat3">Diseño adaptable para smartphone, tablet y escritorio</span>
           </div>
         </div>
       </div>
 
       <div class="relative z-10 flex items-center justify-between text-xs text-slate-400 border-t border-white/10 pt-5">
         <span>Sirinaphat Workspace</span>
-        <span>Respaldo local + Nube</span>
+        <span data-i18n="heroFooter">Respaldo local + Nube</span>
       </div>
     </div>
 
     <!-- Panel Derecho: Formulario Login / Registro -->
     <div class="flex-1 flex flex-col justify-center items-center p-4 sm:p-8 relative">
-      <!-- Controles superiores en pantalla Auth (Tema + Supabase) -->
+      <!-- Controles superiores en pantalla Auth (Idioma + Tema) -->
       <div class="w-full max-w-md flex items-center justify-between mb-6">
         <div class="flex lg:hidden items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-sm">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <rect x="3" y="4" width="18" height="18" rx="3" />
-              <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
-            </svg>
-          </div>
+          <img src="./logo.jpg" alt="Sirinaphat" class="w-9 h-9 rounded-xl object-cover shadow-sm shrink-0" />
           <div>
             <span class="text-sm font-bold text-slate-900 dark:text-white">Sirinaphat</span>
-            <p class="text-[11px] text-slate-400 leading-none">Calendario Ejercicio</p>
+            <p class="text-[11px] text-slate-400 leading-none" data-i18n="appShortSub">Calendario Ejercicio</p>
           </div>
         </div>
 
         <div class="flex items-center gap-2 ml-auto">
+          <button type="button" id="btnAuthLangToggle" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-brand-400 shadow-crm transition">
+            ES
+          </button>
           <button type="button" id="btnAuthOpenThemes" class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:border-brand-400 flex items-center gap-1.5 shadow-crm transition">
             <span class="w-3 h-3 rounded-full bg-brand-600"></span>
-            <span>Tema</span>
+            <span data-i18n="theme">Tema</span>
           </button>
         </div>
       </div>
@@ -270,10 +266,10 @@
 
         <!-- Selector de Pestaña: Iniciar Sesión / Crear Cuenta -->
         <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
-          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm">
+          <button type="button" data-auth-tab="login" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm" data-i18n="loginTab">
             Iniciar Sesión
           </button>
-          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200">
+          <button type="button" data-auth-tab="register" class="auth-tab-btn py-2 rounded-lg text-xs sm:text-sm font-semibold transition text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200" data-i18n="registerTab">
             Crear Cuenta
           </button>
         </div>
@@ -284,14 +280,14 @@
         <!-- FORMULARIO: INICIAR SESIÓN -->
         <form id="loginForm" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="emailLabel">Correo electrónico</label>
             <input type="email" id="loginEmail" required autocomplete="email" placeholder="nombre@correo.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
           </div>
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300">Contraseña</label>
-              <button type="button" id="btnForgotPassword" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline">¿Olvidaste tu contraseña?</button>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300" data-i18n="passwordLabel">Contraseña</label>
+              <button type="button" id="btnForgotPassword" class="text-xs font-semibold text-brand-600 dark:text-brand-400 hover:underline" data-i18n="forgotPw">¿Olvidaste tu contraseña?</button>
             </div>
             <div class="relative">
               <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
@@ -302,40 +298,40 @@
           </div>
 
           <button type="submit" id="btnLoginSubmit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-            <span>Iniciar sesión</span>
+            <span data-i18n="loginBtn">Iniciar sesión</span>
           </button>
         </form>
 
         <!-- FORMULARIO: CREAR CUENTA (REGISTRO) -->
         <form id="registerForm" class="space-y-4 hidden">
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Nombre completo</label>
-            <input type="text" id="registerName" required autocomplete="name" placeholder="Tu nombre" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="fullNameLabel">Nombre completo</label>
+            <input type="text" id="registerName" required autocomplete="name" data-i18n-placeholder="namePlaceholder" placeholder="Tu nombre" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Correo electrónico</label>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="emailLabel">Correo electrónico</label>
             <input type="email" id="registerEmail" required autocomplete="email" placeholder="nombre@correo.com" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Contraseña</label>
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="passwordLabel">Contraseña</label>
               <div class="relative">
-                <input type="password" id="registerPassword" required minlength="6" autocomplete="new-password" placeholder="Mín. 6 caracteres" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+                <input type="password" id="registerPassword" required minlength="6" autocomplete="new-password" data-i18n-placeholder="pwMinPlaceholder" placeholder="Mín. 6 caracteres" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-9 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
                 <button type="button" data-toggle-pw="registerPassword" class="toggle-pw-btn absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" aria-label="Mostrar contraseña">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
                 </button>
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Confirmar</label>
-              <input type="password" id="registerPasswordConfirm" required minlength="6" autocomplete="new-password" placeholder="Repite tu clave" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+              <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="confirmLabel">Confirmar</label>
+              <input type="password" id="registerPasswordConfirm" required minlength="6" autocomplete="new-password" data-i18n-placeholder="repeatPwPlaceholder" placeholder="Repite tu clave" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
             </div>
           </div>
 
           <button type="submit" id="btnRegisterSubmit" class="w-full py-2.5 px-4 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.99] text-white font-semibold text-sm shadow-sm flex items-center justify-center gap-2 transition">
-            <span>Crear mi cuenta</span>
+            <span data-i18n="registerBtn">Crear mi cuenta</span>
           </button>
         </form>
       </div>
@@ -354,18 +350,13 @@
         <!-- Brand Header -->
         <div class="h-16 px-5 flex items-center justify-between border-b border-white/10 shrink-0">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 flex items-center justify-center text-white shadow-md shadow-black/30 shrink-0">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <rect x="3" y="4" width="18" height="18" rx="3" />
-                <path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01" stroke-linecap="round" />
-              </svg>
-            </div>
+            <img src="./logo.jpg" alt="Sirinaphat" class="w-9 h-9 rounded-xl object-cover shadow-md ring-1 ring-white/15 shrink-0" />
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="text-sm font-bold text-white tracking-tight truncate">Sirinaphat</span>
                 <span class="text-[10px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">PWA</span>
               </div>
-              <p class="text-[11px] text-slate-400 truncate">Calendario de Ejercicio</p>
+              <p class="text-[11px] text-slate-400 truncate" data-i18n="appFullSub">Calendario de Ejercicio</p>
             </div>
           </div>
           <button id="btnCloseSidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10 transition" aria-label="Cerrar menú">
@@ -381,14 +372,14 @@
             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
             </svg>
-            <span>Registrar actividad hoy</span>
+            <span data-i18n="logTodayFull">Registrar actividad hoy</span>
           </button>
         </div>
 
         <!-- Navigation Links -->
         <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-6">
           <div>
-            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">Workspace</p>
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80" data-i18n="workspace">Workspace</p>
             <div class="space-y-1">
               <button data-tab="calendario" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
                 <span class="flex items-center gap-3">
@@ -396,7 +387,7 @@
                     <rect x="3" y="4" width="18" height="18" rx="2.5" />
                     <path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
                   </svg>
-                  <span>Calendario</span>
+                  <span data-i18n="navCalendar">Calendario</span>
                 </span>
                 <span id="badgeDaysCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
               </button>
@@ -406,7 +397,7 @@
                   <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  <span>Bitácora de Notas</span>
+                  <span data-i18n="navNotesLog">Bitácora de Notas</span>
                 </span>
                 <span id="badgeNotesCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
               </button>
@@ -416,7 +407,7 @@
                   <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
                   </svg>
-                  <span>Plantillas de Rutinas</span>
+                  <span data-i18n="navRoutines">Plantillas de Rutinas</span>
                 </span>
                 <span id="badgeRoutinesCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
               </button>
@@ -426,21 +417,28 @@
                   <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
-                  <span>Historial &amp; Respaldo</span>
+                  <span data-i18n="navHistory">Historial &amp; Respaldo</span>
                 </span>
               </button>
             </div>
           </div>
 
           <div>
-            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80">Personalización y Sistema</p>
+            <p class="px-3 mb-2 text-[10px] font-semibold uppercase tracking-widest text-slate-400/80" data-i18n="settingsSection">Personalización y Cuenta</p>
             <div class="space-y-1">
+              <button id="btnSidebarProfile" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
+                <svg class="w-[18px] h-[18px] text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+                <span data-i18n="navProfile">Mi Perfil y Contraseña</span>
+              </button>
+
               <button id="btnSidebarThemes" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                 <span class="flex items-center gap-3">
                   <svg class="w-[18px] h-[18px] text-brand-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
                   </svg>
-                  <span>Temas y Colores</span>
+                  <span data-i18n="navThemes">Temas y Colores</span>
                 </span>
                 <span class="w-3 h-3 rounded-full bg-brand-500 ring-2 ring-white/25"></span>
               </button>
@@ -449,14 +447,14 @@
                 <svg class="w-[18px] h-[18px] text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                 </svg>
-                <span>Etiquetas de Estado</span>
+                <span data-i18n="navStatusTags">Etiquetas de Estado</span>
               </button>
 
               <button id="btnSidebarConfig" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white transition">
                 <svg class="w-[18px] h-[18px] text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                <span>Instalar App</span>
+                <span data-i18n="navInstall">Instalar App</span>
               </button>
             </div>
           </div>
@@ -464,17 +462,17 @@
 
         <!-- Sidebar User Profile & Sync Footer -->
         <div class="p-3.5 border-t border-white/10 bg-black/20 shrink-0 space-y-2.5">
-          <!-- Perfil del usuario -->
-          <div class="rounded-xl bg-white/[0.06] border border-white/10 p-2.5 flex items-center justify-between gap-2.5">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div id="sidebarUserAvatar" class="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase">
+          <!-- Perfil del usuario (clic abre editor de perfil) -->
+          <div class="rounded-xl bg-white/[0.06] border border-white/10 p-2 flex items-center justify-between gap-2">
+            <button type="button" id="btnSidebarUserCard" class="flex items-center gap-2.5 min-w-0 flex-1 text-left rounded-lg p-0.5 hover:bg-white/5 transition">
+              <div id="sidebarUserAvatar" class="w-9 h-9 rounded-lg bg-brand-600 text-white font-bold text-xs flex items-center justify-center shrink-0 uppercase overflow-hidden">
                 US
               </div>
               <div class="min-w-0">
                 <p id="sidebarUserName" class="text-xs font-semibold text-white truncate">Usuario</p>
                 <p id="sidebarUserEmail" class="text-[10px] text-slate-400 truncate">usuario@correo.com</p>
               </div>
-            </div>
+            </button>
             <button id="btnLogout" class="p-1.5 rounded-lg text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition shrink-0" title="Cerrar sesión" aria-label="Cerrar sesión">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -488,7 +486,7 @@
               <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
               <span id="syncStatusText" class="font-medium text-slate-300 truncate">Listo</span>
             </div>
-            <button id="btnManualSync" class="text-[10px] font-semibold text-brand-400 hover:text-brand-200 transition shrink-0" title="Sincronizar datos ahora">
+            <button id="btnManualSync" class="text-[10px] font-semibold text-brand-400 hover:text-brand-200 transition shrink-0" data-i18n="syncBtn">
               Sincronizar
             </button>
           </div>
@@ -527,13 +525,18 @@
               <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
-              <input type="search" id="globalSearchInput" placeholder="Buscar actividad, nota, rutina..." class="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+              <input type="search" id="globalSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar actividad, nota, rutina..." class="w-full pl-9 pr-3 py-1.5 rounded-xl text-xs bg-slate-100/90 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
             </div>
+
+            <!-- Language Toggle -->
+            <button id="btnHeaderLang" class="px-2 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-[11px] font-bold transition" title="Cambiar idioma / Switch language">
+              ES
+            </button>
 
             <!-- Theme Customizer Button -->
             <button id="btnHeaderThemes" class="p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 flex items-center gap-1.5 text-xs font-medium transition" title="Personalizar tema y color">
               <span class="w-3.5 h-3.5 rounded-full bg-brand-600 ring-2 ring-white dark:ring-slate-900 shrink-0"></span>
-              <span class="hidden xl:inline">Temas</span>
+              <span class="hidden xl:inline" data-i18n="themes">Temas</span>
             </button>
 
             <!-- Quick Light/Dark Toggle -->
@@ -546,13 +549,18 @@
               </svg>
             </button>
 
+            <!-- Profile Avatar Button -->
+            <button id="btnHeaderProfile" class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-brand-600 text-white font-bold text-xs flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 shadow-sm hover:opacity-90 transition shrink-0" title="Mi Perfil">
+              US
+            </button>
+
             <!-- Quick Add Button -->
-            <button id="btnHeaderQuickLog" class="px-3 sm:px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition shrink-0">
+            <button id="btnHeaderQuickLog" class="px-2.5 sm:px-3.5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm flex items-center gap-1.5 transition shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
               </svg>
-              <span class="hidden sm:inline">Registrar Hoy</span>
-              <span class="sm:hidden">Hoy</span>
+              <span class="hidden sm:inline" data-i18n="logToday">Registrar Hoy</span>
+              <span class="sm:hidden" data-i18n="todayShort">Hoy</span>
             </button>
           </div>
         </header>
@@ -563,7 +571,7 @@
             <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <input type="search" id="mobileSearchInput" placeholder="Buscar actividades, notas o rutinas..." class="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 shadow-crm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
+            <input type="search" id="mobileSearchInput" data-i18n-placeholder="searchPlaceholder" placeholder="Buscar actividades, notas o rutinas..." class="w-full pl-10 pr-4 py-2 rounded-xl text-sm bg-white dark:bg-crm-darkCard border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 shadow-crm focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 transition" />
           </div>
         </div>
 
@@ -575,25 +583,32 @@
             <!-- KPI Summary Strip -->
             <div class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 sm:gap-3.5" id="statsContainer"></div>
 
-            <!-- CRM Toolbar -->
-            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-3.5 sm:p-4 space-y-3.5">
-              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <!-- CRM Toolbar (Compacto y amigable) -->
+            <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-3 sm:p-3.5 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex flex-wrap items-center gap-2">
                   <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
-                    <button id="btnPrevWeeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
+                    <button id="btnPrevWeeks" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" /></svg>
-                      <span class="hidden sm:inline">Previas</span>
+                      <span class="hidden sm:inline" data-i18n="prev">Previas</span>
                     </button>
-                    <button id="btnGoToday" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800 shadow-sm transition">
+                    <button id="btnGoToday" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-brand-700 dark:text-brand-400 bg-white dark:bg-slate-800 shadow-sm transition">
                       Hoy
                     </button>
-                    <button id="btnNextWeeks" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
-                      <span class="hidden sm:inline">Adelante</span>
+                    <button id="btnNextWeeks" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-white dark:hover:bg-slate-800 hover:shadow-sm transition flex items-center gap-1">
+                      <span class="hidden sm:inline" data-i18n="next">Adelante</span>
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" /></svg>
                     </button>
                   </div>
 
-                  <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-xs font-medium text-slate-600 dark:text-slate-300">
+                  <!-- Selector compacto de cantidad de semanas (1 / 2 / 4) -->
+                  <div class="inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 p-0.5">
+                    <button type="button" data-weeks="1" class="weeks-count-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition">1s</button>
+                    <button type="button" data-weeks="2" class="weeks-count-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition">2s</button>
+                    <button type="button" data-weeks="4" class="weeks-count-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition">4s</button>
+                  </div>
+
+                  <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100/80 dark:bg-slate-800/70 text-[11px] font-medium text-slate-600 dark:text-slate-300">
                     <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" />
                     </svg>
@@ -608,59 +623,59 @@
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                       </svg>
-                      <span>Tarjetas</span>
+                      <span data-i18n="viewCards">Tarjetas</span>
                     </button>
                     <button id="btnViewTable" data-view="table" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
                       <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
                       </svg>
-                      <span>Tabla</span>
+                      <span data-i18n="viewTable">Tabla</span>
                     </button>
                   </div>
 
-                  <button id="btnManageColors" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/30 flex items-center gap-1.5 transition shrink-0">
+                  <button id="btnManageColors" class="px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 text-brand-700 dark:text-brand-400 border border-brand-200 dark:border-brand-500/30 flex items-center gap-1.5 transition shrink-0">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                       <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
                     </svg>
-                    <span class="hidden sm:inline">Etiquetas</span>
-                    <span class="sm:hidden">Colores</span>
+                    <span class="hidden sm:inline" data-i18n="tags">Etiquetas</span>
+                    <span class="sm:hidden" data-i18n="colors">Colores</span>
                   </button>
                 </div>
               </div>
 
               <!-- Status Filter Chips -->
-              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
-                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hidden sm:inline shrink-0">Estado:</span>
+              <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 hidden sm:inline shrink-0" data-i18n="statusLabel">Estado:</span>
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar sm:flex-wrap pb-0.5" id="colorLegendFilters"></div>
               </div>
             </div>
 
             <!-- VIEW A: CRM RESPONSIVE WEEK CARDS -->
-            <div id="calendarCardsContainer" class="space-y-4"></div>
+            <div id="calendarCardsContainer" class="space-y-3"></div>
 
             <!-- VIEW B: CRM DATA TABLE MATRIX -->
             <div id="calendarTableContainer" class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm overflow-hidden hidden">
               <div class="md:hidden px-3.5 py-2 bg-slate-50 dark:bg-slate-900/90 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400">
-                <span>Desliza horizontalmente para ver los días</span>
+                <span data-i18n="swipeHint">Desliza horizontalmente para ver los días</span>
                 <span class="text-brand-600 dark:text-brand-400 font-semibold">← →</span>
               </div>
               <div class="overflow-x-auto">
-                <table class="w-full border-separate border-spacing-0 text-left min-w-[920px] md:min-w-[1040px]">
+                <table class="w-full border-separate border-spacing-0 text-left min-w-[880px] md:min-w-[980px]">
                   <thead>
                     <tr class="bg-slate-50 dark:bg-slate-900 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                      <th class="sticky-col-notes px-3 py-3 w-[156px] min-w-[156px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200">
+                      <th class="sticky-col-notes px-3 py-2.5 w-[152px] min-w-[152px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-200" data-i18n="colWeeklyNotes">
                         Notas Semanales
                       </th>
-                      <th class="sticky-col-week px-2 py-3 w-[72px] min-w-[72px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center">
+                      <th class="sticky-col-week px-2 py-2.5 w-[68px] min-w-[68px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-center" data-i18n="colWeek">
                         Semana
                       </th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Lunes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Martes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Miércoles</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Jueves</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Viernes</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Sábado</th>
-                      <th class="px-2.5 py-3 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800">Domingo</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day0">Lunes</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day1">Martes</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day2">Miércoles</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day3">Jueves</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day4">Viernes</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day5">Sábado</th>
+                      <th class="px-2 py-2.5 text-center w-[11.2%] border-b border-slate-200 dark:border-slate-800" data-i18n="day6">Domingo</th>
                     </tr>
                   </thead>
                   <tbody id="calendarBody" class="text-xs sm:text-sm"></tbody>
@@ -673,14 +688,14 @@
           <section id="tab-notas" class="hidden space-y-4 sm:space-y-5">
             <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Bitácora de Notas y Seguimiento</h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Registra observaciones de fisioterapia, lesiones, progreso y descansos.</p>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white" data-i18n="notesTitle">Bitácora de Notas y Seguimiento</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="notesDesc">Aquí aparecen tus observaciones y las notas semanales del calendario.</p>
               </div>
               <button id="btnToggleNoteForm" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Nueva observación</span>
+                <span data-i18n="newNoteBtn">Nueva observación</span>
               </button>
             </div>
 
@@ -728,11 +743,11 @@
                   <h3 class="text-sm font-bold text-slate-900 dark:text-white">Registros</h3>
                   <span id="notesCount" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">0 notas</span>
                 </div>
-                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar" id="notesStatusFilters">
-                  <button data-note-status="all" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Todos</button>
-                  <button data-note-status="Pendiente" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Pendiente</button>
-                  <button data-note-status="Registrado" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Registrado</button>
-                  <button data-note-status="Resuelto" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition">Resuelto</button>
+                <div class="flex flex-wrap items-center gap-1.5" id="notesStatusFilters">
+                  <button data-note-status="all" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition" data-i18n="filterAll">Todos</button>
+                  <button data-note-status="Pendiente" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition" data-i18n="statusPending">Pendiente</button>
+                  <button data-note-status="Registrado" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition" data-i18n="statusLogged">Registrado</button>
+                  <button data-note-status="Resuelto" class="note-status-chip px-3 py-1 rounded-full text-xs font-medium transition" data-i18n="statusResolved">Resuelto</button>
                 </div>
               </div>
               <div id="notesList" class="divide-y divide-slate-100 dark:divide-slate-800"></div>
@@ -743,14 +758,14 @@
           <section id="tab-rutinas" class="hidden space-y-4 sm:space-y-5">
             <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Plantillas de Rutinas</h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Administra tus playbooks de entrenamiento y aplícalos a tu día con un clic.</p>
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white" data-i18n="routinesTitle">Plantillas de Rutinas</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="routinesDesc">Administra tus rutinas de entrenamiento y aplícalas a tu día con un clic.</p>
               </div>
               <button id="btnToggleRoutineForm" class="px-4 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-1.5 transition shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
                 </svg>
-                <span>Nueva rutina</span>
+                <span data-i18n="newRoutineBtn">Nueva rutina</span>
               </button>
             </div>
 
@@ -786,28 +801,28 @@
           <section id="tab-historial" class="hidden space-y-4 sm:space-y-5">
             <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
-                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Centro de Datos, Historial y Respaldo</h2>
-                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white" data-i18n="historyTitle">Centro de Datos, Historial y Respaldo</h2>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5" data-i18n="historyDesc">
                   Exporta tus registros a Excel (CSV) o guarda y restaura respaldos completos en formato JSON.
                 </p>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-3 lg:flex items-center gap-2">
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:flex items-center gap-2">
                 <button id="btnExportCSV" class="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 dark:hover:bg-emerald-500/25 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                  <span>Exportar CSV</span>
+                  <span data-i18n="exportCsv">Exportar CSV</span>
                 </button>
                 <button id="btnExportJSON" class="px-4 py-2.5 rounded-xl bg-brand-50 dark:bg-brand-500/15 hover:bg-brand-100 dark:hover:bg-brand-500/25 border border-brand-200 dark:border-brand-500/30 text-brand-700 dark:text-brand-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" /></svg>
-                  <span>Exportar JSON</span>
+                  <span data-i18n="exportJson">Exportar JSON</span>
                 </button>
                 <label class="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                  <span>Importar JSON</span>
+                  <span data-i18n="importJson">Importar JSON</span>
                   <input type="file" id="inputImportJSON" accept=".json" class="hidden" />
                 </label>
                 <button id="btnClearAllData" class="px-4 py-2.5 rounded-xl bg-red-50 dark:bg-red-500/15 hover:bg-red-100 dark:hover:bg-red-500/25 border border-red-200 dark:border-red-500/30 text-red-600 dark:text-red-400 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
-                  <span>Limpiar datos</span>
+                  <span data-i18n="clearData">Limpiar datos</span>
                 </button>
               </div>
             </div>
@@ -837,25 +852,25 @@
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="2.5" /><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
           </svg>
-          <span>Calendario</span>
+          <span data-i18n="navCalendar">Calendario</span>
         </button>
         <button data-tab="notas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
-          <span>Notas</span>
+          <span data-i18n="navNotesShort">Notas</span>
         </button>
         <button data-tab="rutinas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
-          <span>Rutinas</span>
+          <span data-i18n="navRoutinesShort">Rutinas</span>
         </button>
         <button data-tab="historial" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          <span>Historial</span>
+          <span data-i18n="navHistoryShort">Historial</span>
         </button>
       </div>
     </nav>
@@ -1102,6 +1117,101 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL: MI PERFIL, AVATAR, IDIOMA Y CONTRASEÑA ==================== -->
+  <div id="profileModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/60 backdrop-blur-[2px] sm:p-4">
+    <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-start justify-between shrink-0">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white" data-i18n="profileModalTitle">Mi Perfil y Seguridad</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" data-i18n="profileModalSub">Personaliza tu foto, datos, idioma y contraseña.</p>
+        </div>
+        <button id="btnCloseProfileModal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Pestañas del Perfil -->
+      <div class="px-5 pt-4 shrink-0">
+        <div class="grid grid-cols-2 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800">
+          <button type="button" data-profile-tab="info" class="profile-tab-btn py-2 rounded-lg text-xs font-semibold transition" data-i18n="profileTabInfo">Perfil e Idioma</button>
+          <button type="button" data-profile-tab="security" class="profile-tab-btn py-2 rounded-lg text-xs font-semibold transition" data-i18n="profileTabSecurity">Cambiar Contraseña</button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto flex-1 pb-safe">
+        <!-- TAB 1: PERFIL -->
+        <form id="profileForm" class="space-y-4">
+          <!-- Foto de perfil -->
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
+            <div id="profileAvatarPreview" class="w-16 h-16 rounded-2xl bg-brand-600 text-white font-bold text-lg flex items-center justify-center shrink-0 overflow-hidden shadow-sm">
+              US
+            </div>
+            <div class="space-y-2 min-w-0 flex-1">
+              <p class="text-xs font-bold text-slate-800 dark:text-white" data-i18n="profilePhotoLabel">Foto de perfil</p>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold cursor-pointer transition shadow-sm">
+                  <span data-i18n="uploadPhoto">Subir foto</span>
+                  <input type="file" id="profileAvatarInput" accept="image/*" class="hidden" />
+                </label>
+                <button type="button" id="btnRemoveAvatar" class="px-3 py-1.5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition" data-i18n="removePhoto">
+                  Quitar
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="fullNameLabel">Nombre completo</label>
+            <input type="text" id="profileNameInput" required class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="profileBioLabel">Objetivo / Bio (opcional)</label>
+            <input type="text" id="profileBioInput" data-i18n-placeholder="profileBioPlaceholder" placeholder="Ej. Entrenar 4 días por semana" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="languageLabel">Idioma de la aplicación</label>
+            <select id="profileLangSelect" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500">
+              <option value="es">Español</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" id="btnCancelProfile" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition" data-i18n="cancel">Cancelar</button>
+            <button type="submit" id="btnSaveProfile" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition" data-i18n="saveProfile">Guardar perfil</button>
+          </div>
+        </form>
+
+        <!-- TAB 2: CAMBIAR CONTRASEÑA -->
+        <form id="changePasswordForm" class="space-y-4 hidden">
+          <div id="passwordAlert" class="hidden rounded-xl p-3 text-xs sm:text-sm border"></div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="newPasswordLabel">Nueva contraseña</label>
+            <div class="relative">
+              <input type="password" id="newPasswordInput" required minlength="6" autocomplete="new-password" data-i18n-placeholder="pwMinPlaceholder" placeholder="Mín. 6 caracteres" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 pr-10 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+              <button type="button" data-toggle-pw="newPasswordInput" class="toggle-pw-btn absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 p-1" aria-label="Mostrar contraseña">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" /></svg>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5" data-i18n="confirmNewPwLabel">Confirmar nueva contraseña</label>
+            <input type="password" id="confirmNewPasswordInput" required minlength="6" autocomplete="new-password" data-i18n-placeholder="repeatPwPlaceholder" placeholder="Repite tu clave" class="w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3.5 py-2.5 text-sm text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+            <button type="button" id="btnCancelPassword" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-200 transition" data-i18n="cancel">Cancelar</button>
+            <button type="submit" id="btnSavePassword" class="px-5 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition" data-i18n="updatePasswordBtn">Actualizar contraseña</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: NOTIFICACIÓN DE VERIFICACIÓN DE CORREO ==================== -->
   <div id="verifyEmailModal" class="fixed inset-0 z-[65] hidden items-end sm:items-center justify-center bg-slate-950/65 backdrop-blur-[2px] sm:p-4">
     <div class="animate-sheet bg-white dark:bg-crm-darkCard w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden">
@@ -1140,34 +1250,7 @@
   <!-- Toast de notificaciones -->
   <div id="toast" class="fixed bottom-20 lg:bottom-5 right-4 z-[70] hidden px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-white shadow-xl flex items-center gap-2"></div>
 
-  <!-- Manifest PWA embebido dinámicamente -->
-  <script>
-    (function setupPWAManifest() {
-      const manifest = {
-        name: "Sirinaphat — Calendario de Ejercicio",
-        short_name: "Sirinaphat",
-        description: "Calendario de ejercicio estilo CRM con temas personalizables y sincronización en la nube.",
-        start_url: "./",
-        display: "standalone",
-        background_color: "#0f172a",
-        theme_color: "#0f172a",
-        icons: [
-          {
-            src: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%234f46e5'/%3E%3Crect x='36' y='46' width='120' height='108' rx='18' fill='none' stroke='%23ffffff' stroke-width='11'/%3E%3Cpath d='M68 28v26M124 28v26M36 82h120' stroke='%23ffffff' stroke-width='11' stroke-linecap='round'/%3E%3C/svg%3E",
-            sizes: "192x192",
-            type: "image/svg+xml"
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
-      const link = document.createElement('link');
-      link.rel = 'manifest';
-      link.href = URL.createObjectURL(blob);
-      document.head.appendChild(link);
-    })();
-  </script>
-
-  <!-- Lógica Principal + Temas Personalizables + Supabase Auth & DB -->
+  <!-- Lógica Principal + i18n + Temas + Perfil + Supabase Auth & DB -->
   <script type="module">
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
@@ -1219,8 +1302,250 @@
 
     const DEFAULT_COLOR_CODES = [];
 
-    const MONTHS_ES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-    const WEEKDAYS_ES = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+    // ================= INTERNACIONALIZACIÓN (ES / EN) =================
+    const I18N = {
+      es: {
+        months: ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'],
+        weekdays: ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'],
+        appSubtitle: 'Gestión inteligente de ejercicio',
+        appShortSub: 'Calendario Ejercicio',
+        appFullSub: 'Calendario de Ejercicio',
+        heroTitle: 'Tu calendario de entrenamiento, con potencia de CRM.',
+        heroDesc: 'Organiza tus rutinas, notas semanales, seguimiento diario y métricas sincronizadas en la nube.',
+        heroFeat1: 'Temas y colores 100% personalizables en modo claro u oscuro',
+        heroFeat2: 'Cuenta personal privada con sincronización segura',
+        heroFeat3: 'Diseño adaptable para smartphone, tablet y escritorio',
+        heroFooter: 'Respaldo local + Nube',
+        theme: 'Tema',
+        themes: 'Temas',
+        loginTab: 'Iniciar Sesión',
+        registerTab: 'Crear Cuenta',
+        loginHeading: 'Bienvenido de vuelta',
+        loginSub: 'Inicia sesión para acceder a tu calendario y rutinas.',
+        registerHeading: 'Crea tu cuenta Sirinaphat',
+        registerSub: 'Regístrate para guardar tus entrenamientos y temas personalizados.',
+        emailLabel: 'Correo electrónico',
+        passwordLabel: 'Contraseña',
+        forgotPw: '¿Olvidaste tu contraseña?',
+        loginBtn: 'Iniciar sesión',
+        fullNameLabel: 'Nombre completo',
+        namePlaceholder: 'Tu nombre',
+        pwMinPlaceholder: 'Mín. 6 caracteres',
+        confirmLabel: 'Confirmar',
+        repeatPwPlaceholder: 'Repite tu clave',
+        registerBtn: 'Crear mi cuenta',
+        workspace: 'Workspace',
+        navCalendar: 'Calendario',
+        navNotesLog: 'Bitácora de Notas',
+        navNotesShort: 'Notas',
+        navRoutines: 'Plantillas de Rutinas',
+        navRoutinesShort: 'Rutinas',
+        navHistory: 'Historial & Respaldo',
+        navHistoryShort: 'Historial',
+        settingsSection: 'Personalización y Cuenta',
+        navProfile: 'Mi Perfil y Contraseña',
+        navThemes: 'Temas y Colores',
+        navStatusTags: 'Etiquetas de Estado',
+        navInstall: 'Instalar App',
+        logTodayFull: 'Registrar actividad hoy',
+        logToday: 'Registrar Hoy',
+        todayShort: 'Hoy',
+        syncBtn: 'Sincronizar',
+        searchPlaceholder: 'Buscar actividad, nota, rutina...',
+        prev: 'Previas',
+        next: 'Adelante',
+        viewCards: 'Tarjetas',
+        viewTable: 'Tabla',
+        tags: 'Etiquetas',
+        colors: 'Colores',
+        statusLabel: 'Estado:',
+        swipeHint: 'Desliza horizontalmente para ver los días',
+        colWeeklyNotes: 'Notas Semanales',
+        colWeek: 'Semana',
+        day0: 'Lunes', day1: 'Martes', day2: 'Miércoles', day3: 'Jueves', day4: 'Viernes', day5: 'Sábado', day6: 'Domingo',
+        notesTitle: 'Bitácora de Notas y Seguimiento',
+        notesDesc: 'Aquí aparecen tus observaciones y las notas semanales del calendario.',
+        newNoteBtn: 'Nueva observación',
+        filterAll: 'Todos',
+        statusPending: 'Pendiente',
+        statusLogged: 'Registrado',
+        statusResolved: 'Resuelto',
+        routinesTitle: 'Plantillas de Rutinas',
+        routinesDesc: 'Administra tus rutinas de entrenamiento y aplícalas a tu día con un clic.',
+        newRoutineBtn: 'Nueva rutina',
+        historyTitle: 'Centro de Datos, Historial y Respaldo',
+        historyDesc: 'Exporta tus registros a Excel (CSV) o guarda y restaura respaldos completos en formato JSON.',
+        exportCsv: 'Exportar CSV',
+        exportJson: 'Exportar JSON',
+        importJson: 'Importar JSON',
+        clearData: 'Limpiar datos',
+        profileModalTitle: 'Mi Perfil y Seguridad',
+        profileModalSub: 'Personaliza tu foto, datos, idioma y contraseña.',
+        profileTabInfo: 'Perfil e Idioma',
+        profileTabSecurity: 'Cambiar Contraseña',
+        profilePhotoLabel: 'Foto de perfil',
+        uploadPhoto: 'Subir foto',
+        removePhoto: 'Quitar',
+        profileBioLabel: 'Objetivo / Bio (opcional)',
+        profileBioPlaceholder: 'Ej. Entrenar 4 días por semana',
+        languageLabel: 'Idioma de la aplicación',
+        cancel: 'Cancelar',
+        saveProfile: 'Guardar perfil',
+        newPasswordLabel: 'Nueva contraseña',
+        confirmNewPwLabel: 'Confirmar nueva contraseña',
+        updatePasswordBtn: 'Actualizar contraseña',
+        tabCalBreadcrumb: 'Calendario', tabCalTitle: 'Calendario de Actividades',
+        tabNotesBreadcrumb: 'Bitácora', tabNotesTitle: 'Bitácora de Notas',
+        tabRoutinesBreadcrumb: 'Rutinas', tabRoutinesTitle: 'Plantillas de Rutinas',
+        tabHistBreadcrumb: 'Datos', tabHistTitle: 'Historial y Respaldo',
+        weekPrefix: 'Semana', histPrefix: 'Historial',
+        noActivityTap: 'Sin actividad — tocar para registrar',
+        registerQuick: '+ Registrar',
+        weekNoteLabel: 'Nota semanal',
+        weekNotePlaceholder: 'Nota rápida de la semana...',
+        weeklyNoteCat: 'Nota semanal',
+        weeklyNoteBadge: 'Calendario',
+        noNotesTitle: 'No hay observaciones para mostrar',
+        noNotesDesc: 'Crea una nota aquí o escribe una nota semanal en el calendario.',
+        edit: 'Editar', delete: 'Eliminar',
+        totalDays: 'Total Días', registered: 'Registrados',
+        ofTotal: '% del total', add: '+ Agregar',
+        createFirstTag: '+ Crear primera etiqueta de color',
+        noteSingular: 'nota', notePlural: 'notas',
+        profileSaved: 'Perfil actualizado correctamente',
+        pwUpdated: 'Contraseña actualizada correctamente',
+        pwMismatch: 'Las contraseñas no coinciden.',
+        pwShort: 'La contraseña debe tener al menos 6 caracteres.',
+        langSwitched: 'Idioma cambiado a Español'
+      },
+      en: {
+        months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+        weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+        appSubtitle: 'Smart fitness & workout tracker',
+        appShortSub: 'Fitness Calendar',
+        appFullSub: 'Fitness Calendar',
+        heroTitle: 'Your workout calendar, with CRM clarity.',
+        heroDesc: 'Organize routines, weekly notes, daily tracking, and metrics synced securely to the cloud.',
+        heroFeat1: '100% customizable themes & colors in light or dark mode',
+        heroFeat2: 'Private personal account with secure cloud sync',
+        heroFeat3: 'Responsive layout built for smartphone, tablet, and desktop',
+        heroFooter: 'Local + Cloud Backup',
+        theme: 'Theme',
+        themes: 'Themes',
+        loginTab: 'Sign In',
+        registerTab: 'Sign Up',
+        loginHeading: 'Welcome back',
+        loginSub: 'Sign in to access your calendar and routines.',
+        registerHeading: 'Create your Sirinaphat account',
+        registerSub: 'Sign up to save your workouts and custom themes.',
+        emailLabel: 'Email address',
+        passwordLabel: 'Password',
+        forgotPw: 'Forgot password?',
+        loginBtn: 'Sign in',
+        fullNameLabel: 'Full name',
+        namePlaceholder: 'Your name',
+        pwMinPlaceholder: 'Min. 6 characters',
+        confirmLabel: 'Confirm',
+        repeatPwPlaceholder: 'Repeat password',
+        registerBtn: 'Create account',
+        workspace: 'Workspace',
+        navCalendar: 'Calendar',
+        navNotesLog: 'Notes Log',
+        navNotesShort: 'Notes',
+        navRoutines: 'Routine Templates',
+        navRoutinesShort: 'Routines',
+        navHistory: 'History & Backup',
+        navHistoryShort: 'History',
+        settingsSection: 'Personalization & Account',
+        navProfile: 'My Profile & Password',
+        navThemes: 'Themes & Colors',
+        navStatusTags: 'Status Tags',
+        navInstall: 'Install App',
+        logTodayFull: 'Log today\'s activity',
+        logToday: 'Log Today',
+        todayShort: 'Today',
+        syncBtn: 'Sync',
+        searchPlaceholder: 'Search activity, note, routine...',
+        prev: 'Prev',
+        next: 'Next',
+        viewCards: 'Cards',
+        viewTable: 'Table',
+        tags: 'Tags',
+        colors: 'Colors',
+        statusLabel: 'Status:',
+        swipeHint: 'Swipe horizontally to view days',
+        colWeeklyNotes: 'Weekly Notes',
+        colWeek: 'Week',
+        day0: 'Monday', day1: 'Tuesday', day2: 'Wednesday', day3: 'Thursday', day4: 'Friday', day5: 'Saturday', day6: 'Sunday',
+        notesTitle: 'Notes & Activity Log',
+        notesDesc: 'View all your observations along with weekly notes added in your calendar.',
+        newNoteBtn: 'New note',
+        filterAll: 'All',
+        statusPending: 'Pending',
+        statusLogged: 'Logged',
+        statusResolved: 'Resolved',
+        routinesTitle: 'Routine Templates',
+        routinesDesc: 'Manage your workout templates and apply them to today in one tap.',
+        newRoutineBtn: 'New routine',
+        historyTitle: 'Data Center, History & Backup',
+        historyDesc: 'Export your logs to Excel (CSV) or save and restore full backups in JSON.',
+        exportCsv: 'Export CSV',
+        exportJson: 'Export JSON',
+        importJson: 'Import JSON',
+        clearData: 'Clear data',
+        profileModalTitle: 'My Profile & Security',
+        profileModalSub: 'Customize your photo, profile info, language, and password.',
+        profileTabInfo: 'Profile & Language',
+        profileTabSecurity: 'Change Password',
+        profilePhotoLabel: 'Profile photo',
+        uploadPhoto: 'Upload photo',
+        removePhoto: 'Remove',
+        profileBioLabel: 'Goal / Bio (optional)',
+        profileBioPlaceholder: 'e.g. Train 4 days per week',
+        languageLabel: 'App language',
+        cancel: 'Cancel',
+        saveProfile: 'Save profile',
+        newPasswordLabel: 'New password',
+        confirmNewPwLabel: 'Confirm new password',
+        updatePasswordBtn: 'Update password',
+        tabCalBreadcrumb: 'Calendar', tabCalTitle: 'Activity Calendar',
+        tabNotesBreadcrumb: 'Log', tabNotesTitle: 'Notes Log',
+        tabRoutinesBreadcrumb: 'Routines', tabRoutinesTitle: 'Routine Templates',
+        tabHistBreadcrumb: 'Data', tabHistTitle: 'History & Backup',
+        weekPrefix: 'Week', histPrefix: 'Past',
+        noActivityTap: 'No activity — tap to log',
+        registerQuick: '+ Log',
+        weekNoteLabel: 'Weekly note',
+        weekNotePlaceholder: 'Quick note for this week...',
+        weeklyNoteCat: 'Weekly note',
+        weeklyNoteBadge: 'Calendar',
+        noNotesTitle: 'No notes to display',
+        noNotesDesc: 'Add a note here or write a weekly note directly in the calendar.',
+        edit: 'Edit', delete: 'Delete',
+        totalDays: 'Total Days', registered: 'Logged',
+        ofTotal: '% of total', add: '+ Add',
+        createFirstTag: '+ Create first color tag',
+        noteSingular: 'note', notePlural: 'notes',
+        profileSaved: 'Profile updated successfully',
+        pwUpdated: 'Password updated successfully',
+        pwMismatch: 'Passwords do not match.',
+        pwShort: 'Password must be at least 6 characters.',
+        langSwitched: 'Language switched to English'
+      }
+    };
+
+    let currentLang = localStorage.getItem('sirinaphat_lang') || 'es';
+    if (!I18N[currentLang]) currentLang = 'es';
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.es[key] || key;
+    }
+
+    function translateStatusLabel(rawStatus) {
+      if (rawStatus === 'Pendiente') return t('statusPending');
+      if (rawStatus === 'Resuelto') return t('statusResolved');
+      return t('statusLogged');
+    }
 
     function toDateStr(d) {
       const y = d.getFullYear();
@@ -1229,7 +1554,8 @@
       return `${y}-${m}-${day}`;
     }
     function formatShortDate(d) {
-      return `${String(d.getDate()).padStart(2, '0')}-${MONTHS_ES[d.getMonth()]}`;
+      const months = I18N[currentLang].months;
+      return `${String(d.getDate()).padStart(2, '0')}-${months[d.getMonth()]}`;
     }
     function addDays(d, n) {
       const copy = new Date(d.getTime());
@@ -1247,13 +1573,16 @@
     const NOW = new Date();
     const BASE_MONDAY = getMondayOfDate(NOW);
     const TODAY_STR = toDateStr(NOW);
-    const TODAY_SHORT = formatShortDate(NOW);
-    document.getElementById('btnGoToday').textContent = `Hoy (${TODAY_SHORT})`;
+
+    function refreshTodayLabels() {
+      document.getElementById('btnGoToday').textContent = `${t('todayShort')} (${formatShortDate(NOW)})`;
+    }
 
     // ================= ESTADO GLOBAL =================
     const isInitialMobile = window.innerWidth < 768;
+    const savedWeeks = parseInt(localStorage.getItem('sirinaphat_num_weeks') || '2', 10);
     let state = {
-      user: null,         // { id, email, name, mode: 'supabase' | 'local' }
+      user: null,         // { id, email, name, bio, avatarUrl, mode: 'supabase' | 'local' }
       days: {},
       weekNotes: {},
       notes: [],
@@ -1266,7 +1595,7 @@
         sidebarStyle: 'dark'
       },
       startWeekOffset: 0,
-      numWeeks: 8,
+      numWeeks: [1, 2, 4].includes(savedWeeks) ? savedWeeks : 2,
       activeColorFilter: 'all',
       activeNoteStatusFilter: 'all',
       searchQuery: '',
@@ -1593,10 +1922,8 @@
       const isLogin = tab === 'login';
       document.getElementById('loginForm').classList.toggle('hidden', !isLogin);
       document.getElementById('registerForm').classList.toggle('hidden', isLogin);
-      document.getElementById('authHeading').textContent = isLogin ? 'Bienvenido de vuelta' : 'Crea tu cuenta Sirinaphat';
-      document.getElementById('authSubheading').textContent = isLogin
-        ? 'Inicia sesión para acceder a tu calendario y rutinas.'
-        : 'Regístrate para guardar tus entrenamientos y temas personalizados.';
+      document.getElementById('authHeading').textContent = isLogin ? t('loginHeading') : t('registerHeading');
+      document.getElementById('authSubheading').textContent = isLogin ? t('loginSub') : t('registerSub');
 
       document.querySelectorAll('.auth-tab-btn').forEach(btn => {
         const active = btn.dataset.authTab === tab;
@@ -1917,16 +2244,325 @@
       state.colorCodes = [...DEFAULT_COLOR_CODES];
     }
 
-    async function enterAuthenticatedApp(userObj) {
-      state.user = userObj;
-      document.getElementById('sidebarUserName').textContent = userObj.name || 'Usuario';
-      document.getElementById('sidebarUserEmail').textContent = userObj.email || '';
-      document.getElementById('sidebarUserAvatar').textContent = getInitials(userObj.name, userObj.email);
-      document.getElementById('displayUserId').textContent = `${userObj.name ? userObj.name + ' · ' : ''}${userObj.email}`;
+    // ================= PERFIL DE USUARIO, AVATAR, IDIOMA Y CONTRASEÑA =================
+    let draftAvatarUrl = '';
 
+    function getLocalProfileKey(uid) {
+      return `sirinaphat_profile_${uid || 'default'}`;
+    }
+
+    function saveLocalProfileCache(userObj) {
+      if (!userObj?.id) return;
+      try {
+        localStorage.setItem(getLocalProfileKey(userObj.id), JSON.stringify({
+          name: userObj.name || '',
+          bio: userObj.bio || '',
+          avatarUrl: userObj.avatarUrl || '',
+          language: currentLang
+        }));
+      } catch (e) {}
+    }
+
+    function loadLocalProfileCache(uid) {
+      try {
+        const raw = localStorage.getItem(getLocalProfileKey(uid));
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function renderAvatarInto(el, avatarUrl, name, email) {
+      if (!el) return;
+      if (avatarUrl) {
+        el.innerHTML = `<img src="${avatarUrl}" alt="Avatar" class="w-full h-full object-cover" />`;
+      } else {
+        el.textContent = getInitials(name, email);
+      }
+    }
+
+    function renderUserProfileUI() {
+      const u = state.user;
+      if (!u) return;
+      const displayName = u.name || 'Usuario';
+      const subLine = u.bio ? u.bio : (u.email || '');
+      document.getElementById('sidebarUserName').textContent = displayName;
+      document.getElementById('sidebarUserEmail').textContent = subLine;
+      document.getElementById('displayUserId').textContent = `${u.name ? u.name + ' · ' : ''}${u.email || ''}`;
+
+      renderAvatarInto(document.getElementById('sidebarUserAvatar'), u.avatarUrl, u.name, u.email);
+      renderAvatarInto(document.getElementById('btnHeaderProfile'), u.avatarUrl, u.name, u.email);
+    }
+
+    function compressImageToAvatar(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const size = 180;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function switchProfileTab(tab) {
+      const isInfo = tab === 'info';
+      document.getElementById('profileForm').classList.toggle('hidden', !isInfo);
+      document.getElementById('changePasswordForm').classList.toggle('hidden', isInfo);
+      document.getElementById('passwordAlert').classList.add('hidden');
+      document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+        const active = btn.dataset.profileTab === tab;
+        btn.className = `profile-tab-btn py-2 rounded-lg text-xs font-semibold transition ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    function openProfileModal(defaultTab = 'info') {
+      closeSidebar();
+      if (!state.user) return;
+      draftAvatarUrl = state.user.avatarUrl || '';
+      document.getElementById('profileNameInput').value = state.user.name || '';
+      document.getElementById('profileBioInput').value = state.user.bio || '';
+      document.getElementById('profileLangSelect').value = currentLang;
+      renderAvatarInto(document.getElementById('profileAvatarPreview'), draftAvatarUrl, state.user.name, state.user.email);
+      document.getElementById('changePasswordForm').reset();
+      switchProfileTab(defaultTab);
+      const modal = document.getElementById('profileModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeProfileModal() {
+      const modal = document.getElementById('profileModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    document.getElementById('btnSidebarProfile').addEventListener('click', () => openProfileModal('info'));
+    document.getElementById('btnSidebarUserCard').addEventListener('click', () => openProfileModal('info'));
+    document.getElementById('btnHeaderProfile').addEventListener('click', () => openProfileModal('info'));
+    document.getElementById('btnCloseProfileModal').addEventListener('click', closeProfileModal);
+    document.getElementById('btnCancelProfile').addEventListener('click', closeProfileModal);
+    document.getElementById('btnCancelPassword').addEventListener('click', closeProfileModal);
+    document.getElementById('profileModal').addEventListener('click', (e) => {
+      if (e.target.id === 'profileModal') closeProfileModal();
+    });
+
+    document.querySelectorAll('.profile-tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchProfileTab(btn.dataset.profileTab));
+    });
+
+    document.getElementById('profileAvatarInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        draftAvatarUrl = await compressImageToAvatar(file);
+        renderAvatarInto(document.getElementById('profileAvatarPreview'), draftAvatarUrl, state.user?.name, state.user?.email);
+      } catch (err) {
+        showToast('No se pudo procesar la imagen');
+      }
+      e.target.value = '';
+    });
+
+    document.getElementById('btnRemoveAvatar').addEventListener('click', () => {
+      draftAvatarUrl = '';
+      renderAvatarInto(document.getElementById('profileAvatarPreview'), '', state.user?.name, state.user?.email);
+    });
+
+    async function saveProfileToSupabase() {
+      if (!supabaseClient || state.user?.mode !== 'supabase') return;
+      const fullPayload = {
+        id: state.user.id,
+        full_name: state.user.name || '',
+        bio: state.user.bio || '',
+        avatar_url: state.user.avatarUrl || '',
+        language: currentLang,
+        theme_mode: state.theme.mode,
+        theme_accent: state.theme.accent,
+        custom_hex: state.theme.customHex,
+        sidebar_style: state.theme.sidebarStyle,
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await supabaseClient.from('profiles').upsert(fullPayload);
+      if (error) {
+        // Fallback seguro si el usuario aún no ejecutó el ALTER TABLE para bio/avatar_url/language
+        await supabaseClient.from('profiles').upsert({
+          id: state.user.id,
+          full_name: state.user.name || '',
+          theme_mode: state.theme.mode,
+          theme_accent: state.theme.accent,
+          custom_hex: state.theme.customHex,
+          sidebar_style: state.theme.sidebarStyle,
+          updated_at: new Date().toISOString()
+        });
+      }
+      try {
+        await supabaseClient.auth.updateUser({
+          data: { full_name: state.user.name || '', bio: state.user.bio || '', language: currentLang }
+        });
+      } catch (e) {}
+    }
+
+    document.getElementById('profileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!state.user) return;
+      const newName = document.getElementById('profileNameInput').value.trim();
+      const newBio = document.getElementById('profileBioInput').value.trim();
+      const newLang = document.getElementById('profileLangSelect').value;
+
+      state.user.name = newName || state.user.email?.split('@')[0] || 'Usuario';
+      state.user.bio = newBio;
+      state.user.avatarUrl = draftAvatarUrl;
+
+      if (newLang !== currentLang) {
+        currentLang = newLang;
+        localStorage.setItem('sirinaphat_lang', currentLang);
+        applyLanguage(false);
+      }
+
+      saveLocalProfileCache(state.user);
+      if (state.user.mode === 'local') {
+        localStorage.setItem('fitcrm_local_session', JSON.stringify(state.user));
+        const users = getLocalUsers();
+        const idx = users.findIndex(u => u.id === state.user.id);
+        if (idx >= 0) {
+          users[idx].name = state.user.name;
+          saveLocalUsers(users);
+        }
+      } else {
+        await saveProfileToSupabase();
+      }
+
+      renderUserProfileUI();
+      closeProfileModal();
+      showToast(t('profileSaved'));
+    });
+
+    function showPasswordAlert(msg, type = 'error') {
+      const el = document.getElementById('passwordAlert');
+      el.textContent = msg;
+      el.className = `rounded-xl p-3 text-xs sm:text-sm border ${
+        type === 'success'
+          ? 'bg-emerald-50 dark:bg-emerald-500/15 border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+          : 'bg-red-50 dark:bg-red-500/15 border-red-200 dark:border-red-500/30 text-red-700 dark:text-red-300'
+      }`;
+    }
+
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const newPw = document.getElementById('newPasswordInput').value;
+      const confirmPw = document.getElementById('confirmNewPasswordInput').value;
+      const btn = document.getElementById('btnSavePassword');
+
+      if (newPw.length < 6) {
+        showPasswordAlert(t('pwShort'));
+        return;
+      }
+      if (newPw !== confirmPw) {
+        showPasswordAlert(t('pwMismatch'));
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        if (supabaseClient && state.user?.mode === 'supabase') {
+          const { error } = await supabaseClient.auth.updateUser({ password: newPw });
+          if (error) {
+            showPasswordAlert(error.message);
+            return;
+          }
+        } else if (state.user?.mode === 'local') {
+          const users = getLocalUsers();
+          const idx = users.findIndex(u => u.id === state.user.id);
+          if (idx >= 0) {
+            const salt = crypto.randomUUID();
+            users[idx].salt = salt;
+            users[idx].passwordHash = await hashPassword(newPw, salt);
+            saveLocalUsers(users);
+          }
+        }
+        document.getElementById('changePasswordForm').reset();
+        showPasswordAlert(t('pwUpdated'), 'success');
+        showToast(t('pwUpdated'));
+      } catch (err) {
+        showPasswordAlert(err.message || 'Error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    function applyLanguage(saveToCloud = false) {
+      document.documentElement.lang = currentLang;
+      const langBadge = currentLang.toUpperCase();
+      document.getElementById('btnHeaderLang').textContent = langBadge;
+      document.getElementById('btnAuthLangToggle').textContent = langBadge;
+      const sel = document.getElementById('profileLangSelect');
+      if (sel) sel.value = currentLang;
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.dataset.i18n;
+        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.dataset.i18nPlaceholder;
+        if (I18N[currentLang][key]) el.setAttribute('placeholder', I18N[currentLang][key]);
+      });
+
+      refreshTodayLabels();
+      switchAuthTab(activeAuthTab);
+      if (state.user) renderAll();
+
+      if (saveToCloud) {
+        localStorage.setItem('sirinaphat_lang', currentLang);
+        if (state.user) {
+          saveLocalProfileCache(state.user);
+          saveProfileToSupabase();
+        }
+        showToast(t('langSwitched'));
+      }
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'es' ? 'en' : 'es';
+      applyLanguage(true);
+    }
+    document.getElementById('btnHeaderLang').addEventListener('click', toggleLanguage);
+    document.getElementById('btnAuthLangToggle').addEventListener('click', toggleLanguage);
+
+    async function enterAuthenticatedApp(userObj) {
+      const cached = loadLocalProfileCache(userObj.id);
+      state.user = {
+        ...userObj,
+        name: userObj.name || cached?.name || userObj.email?.split('@')[0] || 'Usuario',
+        bio: userObj.bio || cached?.bio || '',
+        avatarUrl: userObj.avatarUrl || cached?.avatarUrl || ''
+      };
+      if (cached?.language && I18N[cached.language]) {
+        currentLang = cached.language;
+        localStorage.setItem('sirinaphat_lang', currentLang);
+      }
+
+      renderUserProfileUI();
       showAppShell();
       loadLocalBackupForUser();
-      renderAll();
+      applyLanguage(false);
 
       if (userObj.mode === 'supabase' && supabaseClient) {
         await pullAllDataFromSupabase();
@@ -1991,6 +2627,17 @@
           if (event === 'SIGNED_OUT') {
             state.user = null;
             showAuthView();
+          } else if (event === 'PASSWORD_RECOVERY' && session?.user) {
+            cleanAuthUrlBar();
+            const u = session.user;
+            await enterAuthenticatedApp({
+              id: u.id,
+              email: u.email,
+              name: u.user_metadata?.full_name || u.email.split('@')[0],
+              bio: u.user_metadata?.bio || '',
+              mode: 'supabase'
+            });
+            openProfileModal('security');
           } else if (event === 'SIGNED_IN' && session?.user && state.user?.id !== session.user.id) {
             cleanAuthUrlBar();
             const u = session.user;
@@ -1998,6 +2645,7 @@
               id: u.id,
               email: u.email,
               name: u.user_metadata?.full_name || u.email.split('@')[0],
+              bio: u.user_metadata?.bio || '',
               mode: 'supabase'
             });
           }
@@ -2091,11 +2739,15 @@
         }
 
         if (profRes.data) {
-          if (profRes.data.full_name) {
-            state.user.name = profRes.data.full_name;
-            document.getElementById('sidebarUserName').textContent = state.user.name;
-            document.getElementById('sidebarUserAvatar').textContent = getInitials(state.user.name, state.user.email);
+          if (profRes.data.full_name) state.user.name = profRes.data.full_name;
+          if (typeof profRes.data.bio === 'string' && profRes.data.bio) state.user.bio = profRes.data.bio;
+          if (typeof profRes.data.avatar_url === 'string' && profRes.data.avatar_url) state.user.avatarUrl = profRes.data.avatar_url;
+          if (profRes.data.language && I18N[profRes.data.language]) {
+            currentLang = profRes.data.language;
+            localStorage.setItem('sirinaphat_lang', currentLang);
           }
+          saveLocalProfileCache(state.user);
+          renderUserProfileUI();
           state.theme = {
             mode: profRes.data.theme_mode || state.theme.mode,
             accent: profRes.data.theme_accent || state.theme.accent,
@@ -2103,6 +2755,7 @@
             sidebarStyle: profRes.data.sidebar_style || state.theme.sidebarStyle
           };
           applyTheme(false);
+          applyLanguage(false);
         }
 
         const daysMap = {};
@@ -2323,9 +2976,29 @@
     document.getElementById('btnCloseSidebar').addEventListener('click', closeSidebar);
     backdropEl.addEventListener('click', closeSidebar);
 
+    function getCombinedNotes() {
+      const weeklyItems = Object.entries(state.weekNotes || {})
+        .filter(([, text]) => typeof text === 'string' && text.trim().length > 0)
+        .map(([weekKey, text]) => ({
+          id: `wk_${weekKey}`,
+          weekKey,
+          date: weekKey,
+          category: t('weeklyNoteCat'),
+          status: 'Registrado',
+          text: text.trim(),
+          isWeekly: true
+        }));
+      const regularItems = (state.notes || []).map(n => ({ ...n, isWeekly: false }));
+      return [...regularItems, ...weeklyItems].sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+    }
+
+    function getTotalNotesCount() {
+      return getCombinedNotes().length;
+    }
+
     function updateNavBadges() {
       document.getElementById('badgeDaysCount').textContent = Object.keys(state.days).length;
-      document.getElementById('badgeNotesCount').textContent = state.notes.length;
+      document.getElementById('badgeNotesCount').textContent = getTotalNotesCount();
       document.getElementById('badgeRoutinesCount').textContent = state.routines.length;
     }
 
@@ -2340,7 +3013,7 @@
             ? 'border-brand-600 bg-brand-600 text-white shadow-sm'
             : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'
         }">
-          <span>Todos</span>
+          <span>${t('filterAll')}</span>
           <span class="text-[10px] opacity-80">${entries.length}</span>
         </button>`;
 
@@ -2362,7 +3035,7 @@
       }).join('');
 
       const emptyHint = state.colorCodes.length === 0
-        ? `<button type="button" id="btnQuickCreateFirstColor" class="px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition shrink-0">+ Crear primera etiqueta de color</button>`
+        ? `<button type="button" id="btnQuickCreateFirstColor" class="px-3 py-1.5 rounded-full text-xs font-medium border border-dashed border-slate-300 dark:border-slate-700 text-slate-500 dark:text-slate-400 hover:border-brand-500 hover:text-brand-600 dark:hover:text-brand-400 transition shrink-0">${t('createFirstTag')}</button>`
         : '';
 
       container.innerHTML = allBtn + chips + emptyHint;
@@ -2388,56 +3061,56 @@
       const container = document.getElementById('statsContainer');
 
       const totalCard = `
-        <button type="button" data-kpi-filter="all" class="kpi-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+        <button type="button" data-kpi-filter="all" class="kpi-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Total Días</span>
-            <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
+            <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">${t('totalDays')}</span>
+            <div class="w-6 h-6 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
             </div>
           </div>
-          <div class="mt-2 flex items-baseline justify-between gap-1">
-            <span class="text-2xl font-bold tracking-tight text-brand-600 dark:text-brand-400">${total}</span>
-            <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Registrados</span>
+          <div class="mt-1.5 flex items-baseline justify-between gap-1">
+            <span class="text-xl font-bold tracking-tight text-brand-600 dark:text-brand-400">${total}</span>
+            <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${t('registered')}</span>
           </div>
         </button>`;
 
       if (state.colorCodes.length === 0) {
-        container.className = 'grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5';
+        container.className = 'grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3';
         container.innerHTML = totalCard + `
-          <button type="button" data-kpi-nav="notas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+          <button type="button" data-kpi-nav="notas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Notas</span>
-              <div class="w-7 h-7 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">${t('navNotesShort')}</span>
+              <div class="w-6 h-6 rounded-lg bg-sky-50 dark:bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
               </div>
             </div>
-            <div class="mt-2 flex items-baseline justify-between gap-1">
-              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">${state.notes.length}</span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Bitácora</span>
+            <div class="mt-1.5 flex items-baseline justify-between gap-1">
+              <span class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">${getTotalNotesCount()}</span>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${t('tabNotesBreadcrumb')}</span>
             </div>
           </button>
-          <button type="button" data-kpi-nav="rutinas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3.5 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
+          <button type="button" data-kpi-nav="rutinas" class="kpi-nav-card text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 p-3 shadow-crm hover:border-brand-300 dark:hover:border-brand-500/50 hover:shadow-crm-md transition">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Rutinas</span>
-              <div class="w-7 h-7 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" /></svg>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">${t('navRoutinesShort')}</span>
+              <div class="w-6 h-6 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2" /></svg>
               </div>
             </div>
-            <div class="mt-2 flex items-baseline justify-between gap-1">
-              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">${state.routines.length}</span>
-              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">Plantillas</span>
+            <div class="mt-1.5 flex items-baseline justify-between gap-1">
+              <span class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">${state.routines.length}</span>
+              <span class="text-[11px] text-slate-400 dark:text-slate-500 truncate">${t('navRoutinesShort')}</span>
             </div>
           </button>
-          <button type="button" id="kpiCreateColorBtn" class="text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-3.5 shadow-crm hover:border-brand-400 dark:hover:border-brand-500 transition">
+          <button type="button" id="kpiCreateColorBtn" class="text-left bg-white dark:bg-crm-darkCard rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 p-3 shadow-crm hover:border-brand-400 dark:hover:border-brand-500 transition">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">Etiquetas</span>
-              <div class="w-7 h-7 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
+              <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide truncate">${t('tags')}</span>
+              <div class="w-6 h-6 rounded-lg bg-brand-50 dark:bg-brand-500/15 text-brand-600 dark:text-brand-400 flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" /></svg>
               </div>
             </div>
-            <div class="mt-2 flex items-baseline justify-between gap-1">
-              <span class="text-2xl font-bold tracking-tight text-slate-800 dark:text-white">0</span>
-              <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 truncate">+ Agregar</span>
+            <div class="mt-1.5 flex items-baseline justify-between gap-1">
+              <span class="text-xl font-bold tracking-tight text-slate-800 dark:text-white">0</span>
+              <span class="text-[11px] font-semibold text-brand-600 dark:text-brand-400 truncate">${t('add')}</span>
             </div>
           </button>
         `;
@@ -2514,8 +3187,30 @@
         || shortDate.toLowerCase().includes(q);
     }
 
+    function updateWeeksCountUI() {
+      document.querySelectorAll('.weeks-count-btn').forEach(btn => {
+        const w = parseInt(btn.dataset.weeks, 10);
+        const active = w === state.numWeeks;
+        btn.textContent = currentLang === 'en' ? `${w}w` : `${w}s`;
+        btn.className = `weeks-count-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition ${
+          active
+            ? 'bg-white dark:bg-slate-800 text-brand-700 dark:text-brand-400 shadow-sm'
+            : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-200'
+        }`;
+      });
+    }
+
+    document.querySelectorAll('.weeks-count-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.numWeeks = parseInt(btn.dataset.weeks, 10) || 2;
+        try { localStorage.setItem('sirinaphat_num_weeks', String(state.numWeeks)); } catch (e) {}
+        renderCalendar();
+      });
+    });
+
     function renderCalendar() {
       updateViewSwitcherUI();
+      updateWeeksCountUI();
       const firstWeekMonday = addDays(BASE_MONDAY, state.startWeekOffset * 7);
       const lastWeekMonday = addDays(firstWeekMonday, (state.numWeeks - 1) * 7);
       document.getElementById('rangeLabel').textContent =
@@ -2530,6 +3225,8 @@
 
     function renderCalendarCards(firstWeekMonday) {
       const container = document.getElementById('calendarCardsContainer');
+      const months = I18N[currentLang].months;
+      const weekdays = I18N[currentLang].weekdays;
       let html = '';
 
       for (let w = 0; w < state.numWeeks; w++) {
@@ -2537,8 +3234,8 @@
         const sunday = addDays(monday, 6);
         const weekKey = toDateStr(monday);
         const weekNumber = state.startWeekOffset + w + 1;
-        const weekLabel = weekNumber >= 1 ? `Semana ${weekNumber}` : `Historial ${Math.abs(weekNumber)}`;
-        const monthName = MONTHS_ES[monday.getMonth()].toUpperCase();
+        const weekLabel = weekNumber >= 1 ? `${t('weekPrefix')} ${weekNumber}` : `${t('histPrefix')} ${Math.abs(weekNumber)}`;
+        const monthName = months[monday.getMonth()].toUpperCase();
         const noteVal = state.weekNotes[weekKey] || '';
 
         let registeredInWeek = 0;
@@ -2565,32 +3262,29 @@
           const lightSwatchBorder = isVeryLightHex(meta.bg) ? 'border border-slate-300' : '';
 
           daysHtml += `
-            <button type="button" data-date="${dateKey}" class="day-cell w-full text-left rounded-xl border transition p-3 flex items-center justify-between gap-3 active:scale-[0.99] ${
+            <button type="button" data-date="${dateKey}" class="day-cell w-full text-left rounded-xl border transition px-2.5 py-2 flex items-center justify-between gap-2.5 active:scale-[0.99] ${
               isToday
                 ? 'border-brand-500 bg-brand-50/40 dark:bg-brand-500/10 ring-1 ring-brand-500/40'
                 : 'border-slate-200/80 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-900/50 hover:bg-white dark:hover:bg-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700'
             } ${dimmed ? 'opacity-25' : ''}">
-              <div class="flex items-center gap-3 min-w-0 flex-1">
-                <span class="w-1.5 h-10 rounded-full shrink-0 ${record && isVeryLightHex(meta.bg) ? 'ring-1 ring-slate-300 dark:ring-slate-600' : ''}" style="background-color:${accentBarColor};"></span>
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <span class="w-1 h-7 rounded-full shrink-0 ${record && isVeryLightHex(meta.bg) ? 'ring-1 ring-slate-300 dark:ring-slate-600' : ''}" style="background-color:${accentBarColor};"></span>
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${WEEKDAYS_ES[d]}</span>
+                    <span class="text-xs font-bold text-slate-800 dark:text-slate-100">${weekdays[d]}</span>
                     <span class="text-[11px] font-medium text-slate-400 dark:text-slate-500">${shortDate}</span>
-                    ${isToday ? '<span class="px-1.5 py-0.5 rounded-md bg-brand-600 text-white text-[9px] font-bold uppercase tracking-wider">Hoy</span>' : ''}
+                    ${isToday ? `<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-bold uppercase tracking-wider">${t('todayShort')}</span>` : ''}
                   </div>
-                  <p class="text-xs sm:text-sm mt-0.5 truncate ${record?.text ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-400 dark:text-slate-500 italic'}">
-                    ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : 'Sin actividad — tocar para registrar')}
+                  <p class="text-xs mt-0.5 truncate ${record?.text ? 'text-slate-700 dark:text-slate-200 font-medium' : 'text-slate-400 dark:text-slate-500 italic'}">
+                    ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : t('noActivityTap'))}
                   </p>
                 </div>
               </div>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 ${record
-                  ? `<span class="px-2.5 py-1 rounded-full text-[10px] font-semibold max-w-[110px] truncate ${lightSwatchBorder}" style="background-color:${meta.bg}; color:${meta.text};">${escapeHtml(meta.label)}</span>`
-                  : `<span class="px-2 py-1 rounded-lg text-[11px] font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/10">+ Registrar</span>`
+                  ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold max-w-[100px] truncate ${lightSwatchBorder}" style="background-color:${meta.bg}; color:${meta.text};">${escapeHtml(meta.label)}</span>`
+                  : `<span class="px-2 py-0.5 rounded-lg text-[11px] font-medium text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/10">${t('registerQuick')}</span>`
                 }
-                <svg class="w-4 h-4 text-slate-300 dark:text-slate-600 hidden sm:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                </svg>
               </div>
             </button>
           `;
@@ -2599,30 +3293,28 @@
         const progressPct = Math.round((registeredInWeek / 7) * 100);
         html += `
           <article class="bg-white dark:bg-crm-darkCard rounded-2xl border ${hasTodayInWeek ? 'border-brand-300 dark:border-brand-500/50' : 'border-slate-200/90 dark:border-slate-800'} shadow-crm overflow-hidden">
-            <div class="px-4 py-3 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${hasTodayInWeek ? 'bg-brand-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${weekLabel}</span>
-                <div>
-                  <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${formatShortDate(monday)} — ${formatShortDate(sunday)}</span>
-                  <span class="text-[11px] text-slate-400 ml-1">${monthName} ${monday.getFullYear()}</span>
-                </div>
+            <div class="px-3.5 py-2 bg-slate-50/90 dark:bg-slate-900/70 border-b border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${hasTodayInWeek ? 'bg-brand-600 text-white' : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${weekLabel}</span>
+                <span class="text-xs font-semibold text-slate-700 dark:text-slate-200">${formatShortDate(monday)} — ${formatShortDate(sunday)}</span>
+                <span class="text-[10px] text-slate-400">${monthName} ${monday.getFullYear()}</span>
               </div>
               <div class="flex items-center gap-2">
-                <div class="w-16 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                <div class="w-14 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
                   <div class="h-full rounded-full bg-brand-500 transition-all" style="width:${progressPct}%;"></div>
                 </div>
                 <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">${registeredInWeek}/7</span>
               </div>
             </div>
 
-            <div class="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2.5">
+            <div class="p-2.5 sm:p-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-1.5 sm:gap-2">
               ${daysHtml}
-              <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 p-2.5 flex flex-col justify-between">
-                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1 flex items-center gap-1">
+              <div class="rounded-xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-900/40 px-2.5 py-2 flex flex-col justify-between">
+                <label class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-0.5 flex items-center gap-1">
                   <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
-                  Nota de la semana
+                  ${t('weekNoteLabel')}
                 </label>
-                <textarea data-week="${weekKey}" rows="2" placeholder="Objetivo o resumen semanal..." class="week-note-input w-full bg-transparent text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none resize-none">${escapeHtml(noteVal)}</textarea>
+                <textarea data-week="${weekKey}" rows="1" placeholder="${t('weekNotePlaceholder')}" class="week-note-input w-full bg-transparent text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none resize-none">${escapeHtml(noteVal)}</textarea>
               </div>
             </div>
           </article>
@@ -2635,6 +3327,7 @@
 
     function renderCalendarTable(firstWeekMonday) {
       const tbody = document.getElementById('calendarBody');
+      const months = I18N[currentLang].months;
       let html = '';
 
       for (let w = 0; w < state.numWeeks; w++) {
@@ -2642,7 +3335,7 @@
         const weekKey = toDateStr(monday);
         const weekNumber = state.startWeekOffset + w + 1;
         const weekLabel = weekNumber >= 1 ? `S${weekNumber}` : `H${Math.abs(weekNumber)}`;
-        const monthName = MONTHS_ES[monday.getMonth()].toUpperCase();
+        const monthName = months[monday.getMonth()].toUpperCase();
         const noteVal = state.weekNotes[weekKey] || '';
 
         let daysHtml = '';
@@ -2666,14 +3359,14 @@
             : (isLightColor ? 'border-slate-300 dark:border-slate-500 shadow-sm' : 'border-black/10 shadow-sm');
 
           daysHtml += `
-            <td class="p-1.5 align-top border-b border-l border-slate-200/70 dark:border-slate-800 ${dimmed ? 'opacity-20' : ''}">
-              <button type="button" data-date="${dateKey}" class="day-cell w-full min-h-[82px] rounded-xl p-2.5 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md border ${emptyClasses} ${isToday ? 'today-ring' : ''}" style="${cellStyle}">
-                <div class="flex items-center justify-between w-full text-[11px] font-semibold">
+            <td class="p-1 align-top border-b border-l border-slate-200/70 dark:border-slate-800 ${dimmed ? 'opacity-20' : ''}">
+              <button type="button" data-date="${dateKey}" class="day-cell w-full min-h-[60px] rounded-xl p-2 text-left flex flex-col justify-between transition hover:-translate-y-0.5 hover:shadow-md border ${emptyClasses} ${isToday ? 'today-ring' : ''}" style="${cellStyle}">
+                <div class="flex items-center justify-between w-full text-[10px] font-semibold">
                   <span class="${record ? 'opacity-90' : 'text-slate-500 dark:text-slate-400'}">${shortDate}</span>
-                  ${isToday ? '<span class="px-1.5 py-0.5 rounded bg-brand-600 text-white text-[9px] font-bold uppercase tracking-wider">Hoy</span>' : ''}
+                  ${isToday ? `<span class="px-1 py-0.5 rounded bg-brand-600 text-white text-[8px] font-bold uppercase tracking-wider">${t('todayShort')}</span>` : ''}
                 </div>
-                <div class="text-xs font-medium leading-snug mt-1.5 line-clamp-2 break-words">
-                  ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : '+ Registrar')}
+                <div class="text-[11px] font-medium leading-snug mt-1 line-clamp-2 break-words">
+                  ${record?.text ? escapeHtml(record.text) : (record ? escapeHtml(meta.label) : t('registerQuick'))}
                 </div>
               </button>
             </td>
@@ -2682,13 +3375,13 @@
 
         html += `
           <tr class="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
-            <td class="sticky-col-notes p-2 align-top w-[156px] min-w-[156px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-crm-darkCard">
-              <textarea data-week="${weekKey}" rows="3" placeholder="Notas de la semana..." class="week-note-input w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2.5 py-1.5 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none">${escapeHtml(noteVal)}</textarea>
+            <td class="sticky-col-notes p-1.5 align-top w-[152px] min-w-[152px] md:w-[184px] md:min-w-[184px] md:max-w-[184px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-white dark:bg-crm-darkCard">
+              <textarea data-week="${weekKey}" rows="2" placeholder="${t('weekNotePlaceholder')}" class="week-note-input w-full rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-2 py-1.5 text-xs text-slate-700 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 resize-none">${escapeHtml(noteVal)}</textarea>
             </td>
-            <td class="sticky-col-week p-2 align-middle text-center w-[72px] min-w-[72px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
-              <div class="inline-flex items-center justify-center px-2 py-0.5 rounded-md bg-brand-50 dark:bg-brand-500/15 text-xs font-bold text-brand-700 dark:text-brand-400">${weekLabel}</div>
-              <div class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 uppercase mt-1">${monthName}</div>
-              <div class="text-[10px] text-slate-400 dark:text-slate-500">${monday.getFullYear()}</div>
+            <td class="sticky-col-week p-1.5 align-middle text-center w-[68px] min-w-[68px] md:w-[78px] md:min-w-[78px] md:max-w-[78px] border-b border-r border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900">
+              <div class="inline-flex items-center justify-center px-1.5 py-0.5 rounded-md bg-brand-50 dark:bg-brand-500/15 text-[11px] font-bold text-brand-700 dark:text-brand-400">${weekLabel}</div>
+              <div class="text-[9px] font-semibold text-slate-500 dark:text-slate-400 uppercase mt-0.5">${monthName}</div>
+              <div class="text-[9px] text-slate-400 dark:text-slate-500">${monday.getFullYear()}</div>
             </td>
             ${daysHtml}
           </tr>
@@ -2710,7 +3403,10 @@
           const val = e.target.value.trim();
           state.weekNotes[wk] = val;
           dbUpsertWeekNote(wk, val);
-          showToast('Nota semanal guardada');
+          renderNotes();
+          renderStats();
+          updateNavBadges();
+          showToast(t('weekNoteLabel') + ' ✓');
         });
       });
     }
@@ -3002,8 +3698,9 @@
       updateNoteFilterChipsUI();
       const list = document.getElementById('notesList');
       const q = state.searchQuery.toLowerCase();
+      const combined = getCombinedNotes();
 
-      const filtered = state.notes.filter(n => {
+      const filtered = combined.filter(n => {
         const statusOk = state.activeNoteStatusFilter === 'all' || n.status === state.activeNoteStatusFilter;
         const searchOk = !q
           || (n.text || '').toLowerCase().includes(q)
@@ -3013,7 +3710,7 @@
         return statusOk && searchOk;
       });
 
-      document.getElementById('notesCount').textContent = `${filtered.length} ${filtered.length === 1 ? 'nota' : 'notas'}`;
+      document.getElementById('notesCount').textContent = `${filtered.length} ${filtered.length === 1 ? t('noteSingular') : t('notePlural')}`;
 
       if (filtered.length === 0) {
         list.innerHTML = `
@@ -3023,8 +3720,8 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">No hay observaciones para mostrar</p>
-            <p class="text-xs text-slate-400">Usa el botón "Nueva observación" para registrar una nota.</p>
+            <p class="text-sm font-medium text-slate-600 dark:text-slate-300">${t('noNotesTitle')}</p>
+            <p class="text-xs text-slate-400">${t('noNotesDesc')}</p>
           </div>`;
         return;
       }
@@ -3042,17 +3739,17 @@
             <div class="space-y-1.5 min-w-0">
               <div class="flex flex-wrap items-center gap-2 text-xs">
                 <span class="font-mono font-semibold text-brand-600 dark:text-brand-400 bg-brand-50 dark:bg-brand-500/10 px-2 py-0.5 rounded-md">${escapeHtml(n.date)}</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(n.category)}</span>
+                ${n.isWeekly ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-brand-50 dark:bg-brand-500/15 text-brand-700 dark:text-brand-300 border border-brand-200 dark:border-brand-500/30 font-semibold">${t('weeklyNoteBadge')} · ${t('weeklyNoteCat')}</span>` : `<span class="px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">${escapeHtml(n.category)}</span>`}
                 <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border font-medium ${badgeStyle}">
                   <span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>
-                  ${escapeHtml(n.status)}
+                  ${escapeHtml(translateStatusLabel(n.status))}
                 </span>
               </div>
               <p class="text-sm text-slate-800 dark:text-slate-100 leading-relaxed">${escapeHtml(n.text)}</p>
             </div>
             <div class="flex items-center gap-2 shrink-0 pt-1 sm:pt-0">
-              <button data-edit="${n.id}" class="note-edit-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">Editar</button>
-              <button data-del="${n.id}" class="note-del-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold text-red-600 dark:text-red-400 transition">Eliminar</button>
+              <button data-edit="${n.id}" class="note-edit-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-200 transition">${t('edit')}</button>
+              <button data-del="${n.id}" class="note-del-btn flex-1 sm:flex-initial px-3 py-1.5 rounded-xl bg-red-50 dark:bg-red-500/10 hover:bg-red-100 dark:hover:bg-red-500/20 text-xs font-semibold text-red-600 dark:text-red-400 transition">${t('delete')}</button>
             </div>
           </div>
         `;
@@ -3060,7 +3757,8 @@
 
       list.querySelectorAll('.note-edit-btn').forEach(btn => {
         btn.addEventListener('click', () => {
-          const item = state.notes.find(x => x.id === btn.dataset.edit);
+          const id = btn.dataset.edit;
+          const item = combined.find(x => x.id === id);
           if (item) openNoteForm(item);
         });
       });
@@ -3068,9 +3766,17 @@
       list.querySelectorAll('.note-del-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const id = btn.dataset.del;
-          showConfirm('Eliminar nota', '¿Deseas eliminar esta observación de tu bitácora?', () => {
-            state.notes = state.notes.filter(x => x.id !== id);
-            dbDeleteNote(id);
+          const isWeekly = id.startsWith('wk_');
+          showConfirm(t('delete'), '¿Deseas eliminar esta observación de tu bitácora?', () => {
+            if (isWeekly) {
+              const wk = id.replace(/^wk_/, '');
+              delete state.weekNotes[wk];
+              dbUpsertWeekNote(wk, '');
+              renderCalendar();
+            } else {
+              state.notes = state.notes.filter(x => x.id !== id);
+              dbDeleteNote(id);
+            }
             renderNotes();
             renderStats();
             updateNavBadges();
@@ -3084,13 +3790,28 @@
     document.getElementById('noteForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const editId = document.getElementById('noteEditId').value;
+      const textVal = document.getElementById('noteText').value.trim();
+
+      if (editId && editId.startsWith('wk_')) {
+        const wk = editId.replace(/^wk_/, '');
+        state.weekNotes[wk] = textVal;
+        dbUpsertWeekNote(wk, textVal);
+        closeNoteForm();
+        renderCalendar();
+        renderNotes();
+        renderStats();
+        updateNavBadges();
+        showToast('Nota semanal actualizada');
+        return;
+      }
+
       const id = editId || `n_${Date.now()}`;
       const noteObj = {
         id,
         date: document.getElementById('noteDate').value,
         category: document.getElementById('noteCategory').value.trim() || 'General',
         status: document.getElementById('noteStatus').value,
-        text: document.getElementById('noteText').value.trim()
+        text: textVal
       };
       if (editId) {
         const idx = state.notes.findIndex(x => x.id === editId);
@@ -3343,16 +4064,19 @@
     });
 
     // ================= NAVEGACIÓN CRM & BÚSQUEDA GLOBAL =================
-    const TAB_META = {
-      calendario: { breadcrumb: 'Calendario', title: 'Calendario de Actividades' },
-      notas: { breadcrumb: 'Bitácora', title: 'Bitácora de Notas' },
-      rutinas: { breadcrumb: 'Playbooks', title: 'Plantillas de Rutinas' },
-      historial: { breadcrumb: 'Datos', title: 'Historial y Respaldo' }
-    };
+    function getTabMeta(target) {
+      const map = {
+        calendario: { breadcrumb: t('tabCalBreadcrumb'), title: t('tabCalTitle') },
+        notas: { breadcrumb: t('tabNotesBreadcrumb'), title: t('tabNotesTitle') },
+        rutinas: { breadcrumb: t('tabRoutinesBreadcrumb'), title: t('tabRoutinesTitle') },
+        historial: { breadcrumb: t('tabHistBreadcrumb'), title: t('tabHistTitle') }
+      };
+      return map[target] || map.calendario;
+    }
 
     function switchTab(target) {
       state.activeTab = target;
-      const meta = TAB_META[target] || TAB_META.calendario;
+      const meta = getTabMeta(target);
       document.getElementById('headerBreadcrumb').textContent = meta.breadcrumb;
       document.getElementById('headerPageTitle').textContent = meta.title;
 
@@ -3401,11 +4125,11 @@
     mobileSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
 
     document.getElementById('btnPrevWeeks').addEventListener('click', () => {
-      state.startWeekOffset -= 4;
+      state.startWeekOffset -= state.numWeeks;
       renderCalendar();
     });
     document.getElementById('btnNextWeeks').addEventListener('click', () => {
-      state.startWeekOffset += 4;
+      state.startWeekOffset += state.numWeeks;
       renderCalendar();
     });
     document.getElementById('btnGoToday').addEventListener('click', () => {
@@ -3438,6 +4162,7 @@
         closeDayModal();
         closeColorsModal();
         closeThemeModal();
+        closeProfileModal();
         closeVerifyEmailModal();
         closeConfig();
         closeConfirm();
@@ -3491,6 +4216,7 @@
     purgeLegacyLocalDataOnce();
     loadSavedTheme();
     applyTheme(false);
+    applyLanguage(false);
     bootstrapAuthSession();
   </script>
 </body>

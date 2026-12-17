@@ -1,0 +1,17 @@
+{
+  "name": "Sirinaphat — Calendario de Ejercicio",
+  "short_name": "Sirinaphat",
+  "description": "Calendario de ejercicio estilo CRM con temas personalizables y sincronización en la nube.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "./logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

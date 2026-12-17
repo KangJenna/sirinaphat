@@ -8,12 +8,20 @@
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text default '',
+  bio text default '',
+  avatar_url text default '',
+  language text not null default 'es',
   theme_mode text not null default 'light',
   theme_accent text not null default 'indigo',
   custom_hex text not null default '#4f46e5',
   sidebar_style text not null default 'dark',
   updated_at timestamptz not null default now()
 );
+
+-- Migración segura si la tabla profiles ya existía previamente:
+alter table public.profiles add column if not exists bio text default '';
+alter table public.profiles add column if not exists avatar_url text default '';
+alter table public.profiles add column if not exists language text not null default 'es';
 
 -- 2. Tabla de días / actividades del calendario
 create table if not exists public.exercise_days (
