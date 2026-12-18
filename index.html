@@ -40,6 +40,7 @@
           },
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           },
           boxShadow: {
             'crm': '0 1px 2px 0 rgba(15, 23, 42, 0.05), 0 1px 3px 0 rgba(15, 23, 42, 0.06)',
@@ -50,10 +51,10 @@
     };
   </script>
 
-  <!-- Google Fonts: Inter -->
+  <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
 
   <style>
     :root {
@@ -134,6 +135,13 @@
     /* Safe area bottom padding for PWAs */
     .pb-safe {
       padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+
+    /* Fitness interval timer progress ring */
+    .progress-ring-circle {
+      transition: stroke-dashoffset 0.25s linear, stroke 0.4s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
     }
 
     /* Subtle slide-in animations */
@@ -410,6 +418,20 @@
                   <span data-i18n="navRoutines">Plantillas de Rutinas</span>
                 </span>
                 <span id="badgeRoutinesCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
+              </button>
+
+              <button data-tab="temporizador" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
+                <span class="flex items-center gap-3">
+                  <svg class="w-[18px] h-[18px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <circle cx="12" cy="13" r="8" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2 2M5 3L2 6M22 6l-3-3M12 2v3" />
+                  </svg>
+                  <span data-i18n="navTimer">Temporizador</span>
+                </span>
+                <span class="flex items-center gap-1.5">
+                  <span id="sidebarTimerRunningDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                  <span id="badgeTimersCount" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 text-slate-200">0</span>
+                </span>
               </button>
 
               <button data-tab="historial" class="nav-tab-btn sidebar-nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium transition">
@@ -799,6 +821,192 @@
             <div id="routinesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
           </section>
 
+          <!-- ==================== PESTAÑA 4: TEMPORIZADOR DE INTERVALOS (ESTÉTICA FITNESS) ==================== -->
+          <section id="tab-temporizador" class="hidden space-y-4">
+            <!-- Barra de audio fitness -->
+            <div class="rounded-2xl bg-zinc-900 border border-zinc-800 px-4 py-3 flex flex-wrap items-center justify-between gap-3 shadow-lg">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 shrink-0">
+                  <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                    <circle cx="12" cy="13" r="8"></circle>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2 2M5 3L2 6M22 6l-3-3M12 2v3"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h2 class="text-sm sm:text-base font-extrabold tracking-tight text-white leading-none">
+                    Intervalo<span class="text-emerald-400">Pro</span>
+                  </h2>
+                  <p class="text-[11px] text-zinc-400 font-medium mt-0.5" data-i18n="timerSubtitle">Multi-temporizador inteligente con alarmas</p>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <button type="button" id="tm_testSoundBtn" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-300 hover:text-white text-xs font-semibold transition flex items-center gap-1.5">
+                  <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                  </svg>
+                  <span data-i18n="timerTestAudio">Probar audio</span>
+                </button>
+
+                <button type="button" id="tm_muteBtn" class="px-3 py-2 rounded-xl bg-zinc-950 hover:bg-zinc-800 border border-zinc-800 text-zinc-200 transition flex items-center gap-1.5">
+                  <svg id="tm_soundOnIcon" class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"></path>
+                  </svg>
+                  <svg id="tm_soundOffIcon" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <line x1="23" y1="9" x2="17" y2="15"></line>
+                    <line x1="17" y1="9" x2="23" y2="15"></line>
+                  </svg>
+                  <span id="tm_muteText" class="text-xs font-semibold">Sonido ON</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Grid Principal Fitness -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+              <!-- COLUMNA IZQUIERDA: Consola del Temporizador Activo -->
+              <div class="lg:col-span-7 xl:col-span-8 flex flex-col">
+                <div id="tm_card" class="flex-1 rounded-3xl bg-zinc-900 border border-zinc-800 shadow-2xl p-5 sm:p-8 flex flex-col items-center justify-between transition-colors duration-500 relative overflow-hidden">
+                  <!-- Brillo dinámico según fase -->
+                  <div id="tm_phaseGlow" class="absolute -top-32 left-1/2 -translate-x-1/2 w-80 h-80 sm:w-96 sm:h-96 rounded-full blur-3xl opacity-20 pointer-events-none transition-colors duration-500 bg-zinc-600"></div>
+
+                  <!-- Cabecera del temporizador activo -->
+                  <div class="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 z-10">
+                    <div class="min-w-0">
+                      <p class="text-[11px] uppercase tracking-widest text-zinc-400 font-semibold" data-i18n="timerActiveLabel">Temporizador activo</p>
+                      <h3 id="tm_activeName" class="text-xl sm:text-3xl font-extrabold text-white tracking-tight mt-0.5 truncate">—</h3>
+                    </div>
+                    <div id="tm_phaseBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700 self-start sm:self-center shrink-0">
+                      <span id="tm_phaseDot" class="w-2.5 h-2.5 rounded-full bg-zinc-400"></span>
+                      <span id="tm_phaseLabel">LISTO</span>
+                    </div>
+                  </div>
+
+                  <!-- Anillo de progreso y Cuenta Regresiva Gigante -->
+                  <div class="relative flex items-center justify-center my-6 sm:my-8 z-10 w-56 h-56 sm:w-72 sm:h-72">
+                    <svg class="w-full h-full" viewBox="0 0 260 260">
+                      <circle cx="130" cy="130" r="114" fill="none" stroke="#27272a" stroke-width="14"></circle>
+                      <circle id="tm_progressRing" class="progress-ring-circle" cx="130" cy="130" r="114" fill="none" stroke="#52525b" stroke-width="14" stroke-linecap="round" stroke-dasharray="716.28" stroke-dashoffset="0"></circle>
+                    </svg>
+                    <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-4">
+                      <span id="tm_setCounter" class="text-xs sm:text-sm font-bold uppercase tracking-widest text-zinc-400 mb-1">Set 0 / 0</span>
+                      <div id="tm_timeDisplay" class="font-mono font-extrabold text-5xl sm:text-7xl tracking-tighter text-white tabular-nums leading-none">
+                        00:05
+                      </div>
+                      <span id="tm_subStatus" class="text-xs font-medium text-zinc-400 mt-2.5 px-2"></span>
+                    </div>
+                  </div>
+
+                  <!-- Barra de resumen de tiempos -->
+                  <div class="w-full grid grid-cols-3 gap-2.5 sm:gap-3 mb-6 z-10">
+                    <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5 sm:p-3 text-center">
+                      <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-400 font-semibold" data-i18n="timerPrep">Preparación</p>
+                      <p class="text-sm sm:text-lg font-bold text-amber-400 font-mono mt-0.5">00:05</p>
+                    </div>
+                    <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5 sm:p-3 text-center">
+                      <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-400 font-semibold" data-i18n="timerWork">Trabajo</p>
+                      <p id="tm_summaryWork" class="text-sm sm:text-lg font-bold text-emerald-400 font-mono mt-0.5">00:00</p>
+                    </div>
+                    <div class="rounded-2xl bg-zinc-950/75 border border-zinc-800/90 p-2.5 sm:p-3 text-center">
+                      <p class="text-[10px] sm:text-[11px] uppercase tracking-wider text-zinc-400 font-semibold" data-i18n="timerRest">Descanso</p>
+                      <p id="tm_summaryRest" class="text-sm sm:text-lg font-bold text-sky-400 font-mono mt-0.5">00:00</p>
+                    </div>
+                  </div>
+
+                  <!-- Controles principales -->
+                  <div class="w-full flex flex-wrap items-center justify-center gap-3 z-10">
+                    <button type="button" id="tm_startPauseBtn" class="flex-1 min-w-[140px] max-w-[230px] py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                      <svg id="tm_playIcon" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                      <svg id="tm_pauseIcon" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+                      <span id="tm_startPauseText">Iniciar</span>
+                    </button>
+
+                    <button type="button" id="tm_resetBtn" class="py-3.5 px-5 rounded-2xl bg-zinc-800 hover:bg-zinc-700 active:scale-[0.98] text-white font-bold text-sm sm:text-base border border-zinc-700 transition flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
+                      <svg class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                      </svg>
+                      <span data-i18n="timerReset">Reiniciar</span>
+                    </button>
+                  </div>
+
+                  <!-- Indicador visual de alarmas -->
+                  <div id="tm_beepVisual" class="mt-3.5 h-5 text-xs font-semibold tracking-wider uppercase text-zinc-400 flex items-center gap-1.5 z-10 opacity-0 transition-opacity duration-150">
+                    <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+                    <span id="tm_beepVisualText">¡Beep!</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- COLUMNA DERECHA: Crear / Editar y Lista de Temporizadores Guardados -->
+              <div class="lg:col-span-5 xl:col-span-4 flex flex-col gap-5">
+                <!-- Formulario Nuevo / Editar Temporizador -->
+                <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-5 shadow-xl">
+                  <div class="flex items-center justify-between mb-4">
+                    <h3 id="tm_formTitle" class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                      <span class="w-2 h-5 rounded-full bg-emerald-500"></span>
+                      <span data-i18n="timerNewTitle">Nuevo Temporizador</span>
+                    </h3>
+                    <button type="button" id="tm_cancelEditBtn" class="hidden text-xs font-semibold text-zinc-400 hover:text-white px-2.5 py-1 rounded-lg bg-zinc-800 transition" data-i18n="cancel">
+                      Cancelar
+                    </button>
+                  </div>
+
+                  <form id="tm_form" class="space-y-3.5">
+                    <input type="hidden" id="tm_editId" value="">
+                    <div>
+                      <label for="tm_nameInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5" data-i18n="timerNameLabel">Nombre</label>
+                      <input type="text" id="tm_nameInput" required maxlength="40" data-i18n-placeholder="timerNamePlaceholder" placeholder="Ej. Tabata, HIIT, Plancha..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white placeholder-zinc-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 text-sm transition">
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5">
+                      <div>
+                        <label for="tm_setsInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5" data-i18n="timerSetsLabel">Sets</label>
+                        <input type="number" id="tm_setsInput" min="1" max="99" value="4" required
+                          class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition">
+                      </div>
+                      <div>
+                        <label for="tm_workInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5" data-i18n="timerWork">Trabajo</label>
+                        <input type="text" id="tm_workInput" required value="30" placeholder="30 o 1:30"
+                          class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-emerald-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition">
+                      </div>
+                      <div>
+                        <label for="tm_restInput" class="block text-[11px] font-semibold text-zinc-400 uppercase tracking-wider mb-1.5" data-i18n="timerRest">Descanso</label>
+                        <input type="text" id="tm_restInput" required value="15" placeholder="15 o 0:45"
+                          class="w-full px-3 py-2.5 rounded-xl bg-zinc-950 border border-zinc-800 text-sky-400 font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/50 focus:border-emerald-500 transition">
+                      </div>
+                    </div>
+
+                    <p class="text-[11px] text-zinc-500 leading-relaxed" data-i18n="timerFormatHint">
+                      * Escribe segundos (ej. 45) o mm:ss (ej. 1:30). Preparación fija de 5 seg.
+                    </p>
+
+                    <div id="tm_formError" class="hidden text-xs font-medium text-rose-400 bg-rose-500/10 border border-rose-500/20 rounded-xl px-3 py-2"></div>
+
+                    <button type="submit" id="tm_saveBtn" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-extrabold text-sm transition active:scale-[0.98] shadow-md shadow-emerald-500/20" data-i18n="timerSaveBtn">
+                      Guardar Temporizador
+                    </button>
+                  </form>
+                </div>
+
+                <!-- Lista de Temporizadores Guardados (localStorage ilimitado) -->
+                <div class="rounded-3xl bg-zinc-900 border border-zinc-800 p-5 shadow-xl flex flex-col max-h-[420px]">
+                  <div class="flex items-center justify-between mb-3.5">
+                    <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                      <span class="w-2 h-5 rounded-full bg-sky-500"></span>
+                      <span data-i18n="timerSavedTitle">Guardados</span>
+                      <span class="text-xs font-semibold text-zinc-400">(<span id="tm_savedCount">0</span>)</span>
+                    </h3>
+                    <span class="text-[10px] font-semibold uppercase tracking-wider text-zinc-500" data-i18n="timerUnlimited">Ilimitados</span>
+                  </div>
+
+                  <div id="tm_timersList" class="space-y-2.5 overflow-y-auto pr-1 flex-1"></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
           <!-- ==================== PESTAÑA 4: HISTORIAL & RESPALDO ==================== -->
           <section id="tab-historial" class="hidden space-y-4 sm:space-y-5">
             <div class="bg-white dark:bg-crm-darkCard rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-crm p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -849,26 +1057,34 @@
 
     <!-- MOBILE BOTTOM NAVIGATION BAR (< lg) -->
     <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-crm-darkCard/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 pb-safe shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
-      <div class="grid grid-cols-4 h-16 max-w-lg mx-auto px-1">
-        <button data-tab="calendario" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+      <div class="grid grid-cols-5 h-16 max-w-lg mx-auto px-0.5">
+        <button data-tab="calendario" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <rect x="3" y="4" width="18" height="18" rx="2.5" /><path d="M16 2v4M8 2v4M3 10h18" stroke-linecap="round" />
           </svg>
           <span data-i18n="navCalendar">Calendario</span>
         </button>
-        <button data-tab="notas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+        <button data-tab="notas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
           </svg>
           <span data-i18n="navNotesShort">Notas</span>
         </button>
-        <button data-tab="rutinas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+        <button data-tab="rutinas" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           <span data-i18n="navRoutinesShort">Rutinas</span>
         </button>
-        <button data-tab="historial" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition">
+        <button data-tab="temporizador" class="nav-tab-btn mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition">
+          <span id="mobileTimerRunningDot" class="hidden absolute top-2 right-3 w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4l2 2M5 3L2 6M22 6l-3-3M12 2v3" />
+          </svg>
+          <span data-i18n="navTimerShort">Timer</span>
+        </button>
+        <button data-tab="historial" class="nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[10px] font-medium transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
@@ -1342,6 +1558,8 @@
         navNotesShort: 'Notas',
         navRoutines: 'Plantillas de Rutinas',
         navRoutinesShort: 'Rutinas',
+        navTimer: 'Temporizador',
+        navTimerShort: 'Timer',
         navHistory: 'Historial & Respaldo',
         navHistoryShort: 'Historial',
         settingsSection: 'Personalización y Cuenta',
@@ -1399,7 +1617,43 @@
         tabCalBreadcrumb: 'Calendario', tabCalTitle: 'Calendario de Actividades',
         tabNotesBreadcrumb: 'Bitácora', tabNotesTitle: 'Bitácora de Notas',
         tabRoutinesBreadcrumb: 'Rutinas', tabRoutinesTitle: 'Plantillas de Rutinas',
+        tabTimerBreadcrumb: 'Temporizador', tabTimerTitle: 'Temporizador de Intervalos',
         tabHistBreadcrumb: 'Datos', tabHistTitle: 'Historial y Respaldo',
+        timerSubtitle: 'Multi-temporizador inteligente con alarmas',
+        timerTestAudio: 'Probar audio',
+        timerSoundOn: 'Sonido ON',
+        timerSoundOff: 'Sonido OFF',
+        timerActiveLabel: 'Temporizador activo',
+        timerPrep: 'Preparación',
+        timerWork: 'Trabajo',
+        timerRest: 'Descanso',
+        timerStart: 'Iniciar',
+        timerPause: 'Pausar',
+        timerResume: 'Reanudar',
+        timerReset: 'Reiniciar',
+        timerNewTitle: 'Nuevo Temporizador',
+        timerEditTitle: 'Editar Temporizador',
+        timerNameLabel: 'Nombre',
+        timerNamePlaceholder: 'Ej. Tabata, HIIT, Plancha...',
+        timerSetsLabel: 'Sets',
+        timerFormatHint: '* Escribe segundos (ej. 45) o mm:ss (ej. 1:30). Preparación fija de 5 seg.',
+        timerSaveBtn: 'Guardar Temporizador',
+        timerUpdateBtn: 'Actualizar Temporizador',
+        timerSavedTitle: 'Guardados',
+        timerUnlimited: 'Ilimitados',
+        timerNoTimers: 'No tienes temporizadores guardados. Crea uno en el formulario.',
+        timerEmptyActive: 'Crea un temporizador',
+        timerEmptySub: 'Guarda tu primer temporizador para empezar',
+        timerPhaseIdle: 'LISTO',
+        timerPhasePrep: 'PREPARACIÓN',
+        timerPhaseWork: 'TRABAJO',
+        timerPhaseRest: 'DESCANSO',
+        timerPhaseFinished: 'FINALIZADO',
+        timerSubIdle: 'Pulsa Iniciar para comenzar',
+        timerSubPrep: 'Prepárate para comenzar...',
+        timerSubWorkLast: '¡Último set! Da lo máximo',
+        timerSubWork: '¡Mantén el ritmo!',
+        timerSubFinished: '¡Excelente trabajo!',
         weekPrefix: 'Semana', histPrefix: 'Historial',
         noActivityTap: 'Sin actividad — tocar para registrar',
         registerQuick: '+ Registrar',
@@ -1456,6 +1710,8 @@
         navNotesShort: 'Notes',
         navRoutines: 'Routine Templates',
         navRoutinesShort: 'Routines',
+        navTimer: 'Interval Timer',
+        navTimerShort: 'Timer',
         navHistory: 'History & Backup',
         navHistoryShort: 'History',
         settingsSection: 'Personalization & Account',
@@ -1513,7 +1769,43 @@
         tabCalBreadcrumb: 'Calendar', tabCalTitle: 'Activity Calendar',
         tabNotesBreadcrumb: 'Log', tabNotesTitle: 'Notes Log',
         tabRoutinesBreadcrumb: 'Routines', tabRoutinesTitle: 'Routine Templates',
+        tabTimerBreadcrumb: 'Timer', tabTimerTitle: 'Interval Timer',
         tabHistBreadcrumb: 'Data', tabHistTitle: 'History & Backup',
+        timerSubtitle: 'Smart multi-interval timer with alarms',
+        timerTestAudio: 'Test audio',
+        timerSoundOn: 'Sound ON',
+        timerSoundOff: 'Sound OFF',
+        timerActiveLabel: 'Active timer',
+        timerPrep: 'Prep',
+        timerWork: 'Work',
+        timerRest: 'Rest',
+        timerStart: 'Start',
+        timerPause: 'Pause',
+        timerResume: 'Resume',
+        timerReset: 'Reset',
+        timerNewTitle: 'New Timer',
+        timerEditTitle: 'Edit Timer',
+        timerNameLabel: 'Name',
+        timerNamePlaceholder: 'e.g. Tabata, HIIT, Plank...',
+        timerSetsLabel: 'Sets',
+        timerFormatHint: '* Enter seconds (e.g. 45) or mm:ss (e.g. 1:30). Fixed 5s prep.',
+        timerSaveBtn: 'Save Timer',
+        timerUpdateBtn: 'Update Timer',
+        timerSavedTitle: 'Saved',
+        timerUnlimited: 'Unlimited',
+        timerNoTimers: 'No saved timers yet. Create one using the form.',
+        timerEmptyActive: 'Create a timer',
+        timerEmptySub: 'Save your first timer to begin',
+        timerPhaseIdle: 'READY',
+        timerPhasePrep: 'GET READY',
+        timerPhaseWork: 'WORK',
+        timerPhaseRest: 'REST',
+        timerPhaseFinished: 'FINISHED',
+        timerSubIdle: 'Tap Start to begin',
+        timerSubPrep: 'Get ready to start...',
+        timerSubWorkLast: 'Final set! Give it your all',
+        timerSubWork: 'Keep up the pace!',
+        timerSubFinished: 'Great workout!',
         weekPrefix: 'Week', histPrefix: 'Past',
         noActivityTap: 'No activity — tap to log',
         registerQuick: '+ Log',
@@ -4071,6 +4363,7 @@
         calendario: { breadcrumb: t('tabCalBreadcrumb'), title: t('tabCalTitle') },
         notas: { breadcrumb: t('tabNotesBreadcrumb'), title: t('tabNotesTitle') },
         rutinas: { breadcrumb: t('tabRoutinesBreadcrumb'), title: t('tabRoutinesTitle') },
+        temporizador: { breadcrumb: t('tabTimerBreadcrumb'), title: t('tabTimerTitle') },
         historial: { breadcrumb: t('tabHistBreadcrumb'), title: t('tabHistTitle') }
       };
       return map[target] || map.calendario;
@@ -4093,15 +4386,15 @@
 
       document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
         const active = btn.dataset.tab === target;
-        btn.className = `nav-tab-btn mobile-nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
+        btn.className = `nav-tab-btn mobile-nav-btn relative flex flex-col items-center justify-center gap-1 text-[10px] font-semibold transition ${
           active
             ? 'text-brand-600 dark:text-brand-400'
             : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'
         }`;
       });
 
-      ['calendario', 'notas', 'rutinas', 'historial'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== target);
+      ['calendario', 'notas', 'rutinas', 'temporizador', 'historial'].forEach(tabId => {
+        document.getElementById(`tab-${tabId}`).classList.toggle('hidden', tabId !== target);
       });
 
       closeSidebar();
@@ -4121,6 +4414,7 @@
       renderCalendar();
       renderNotes();
       renderRoutines();
+      renderTimersList();
       renderHistory();
     }
     desktopSearch.addEventListener('input', (e) => handleSearchChange(e.target.value));
@@ -4172,6 +4466,597 @@
       }
     });
 
+    // ================= MOTOR DE TEMPORIZADOR DE INTERVALOS PRO =================
+    class TimerSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+      ensureContext() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+      playTone(freq, duration, type = 'sine', volume = 0.25, delay = 0) {
+        if (this.muted) return;
+        this.ensureContext();
+        if (!this.ctx) return;
+        const now = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      // Cada segundo de los 5 segundos de preparación (5, 4, 3, 2, 1)
+      beepPrep(sec) {
+        const freq = sec === 1 ? 880 : 520;
+        this.playTone(freq, 0.14, 'triangle', 0.28);
+        showTimerVisualBeep(`${t('timerPrep')}: ${sec}`);
+      }
+      // Inicio del primer set o siguiente set
+      beepStartWork() {
+        this.playTone(1046.5, 0.25, 'sine', 0.32, 0);
+        this.playTone(1318.5, 0.25, 'sine', 0.28, 0.12);
+        showTimerVisualBeep(currentLang === 'en' ? 'GO!' : '¡A TRABAJAR!');
+      }
+      // 3 segundos antes de acabar cada set normal (3, 2, 1)
+      beepEndSetCountdown(sec) {
+        this.playTone(660, 0.14, 'square', 0.14);
+        showTimerVisualBeep(currentLang === 'en' ? `Set ends in ${sec}` : `Fin de set en ${sec}`);
+      }
+      // 3 segundos antes de empezar el siguiente set (en descanso)
+      beepNextSetCountdown(sec) {
+        this.playTone(784, 0.14, 'triangle', 0.26);
+        showTimerVisualBeep(currentLang === 'en' ? `Next set in ${sec}` : `Siguiente set en ${sec}`);
+      }
+      // 3 segundos antes de terminar el ÚLTIMO set
+      beepFinalCountdown(sec) {
+        const freq = 932.33;
+        this.playTone(freq, 0.18, 'sawtooth', 0.18, 0);
+        this.playTone(freq * 1.25, 0.18, 'sine', 0.22, 0.06);
+        showTimerVisualBeep(currentLang === 'en' ? `Final set: ${sec}` : `Último set: ${sec}`);
+      }
+      // Acorde final al terminar todos los sets
+      beepVictory() {
+        this.playTone(523.25, 0.4, 'triangle', 0.25, 0.0);
+        this.playTone(659.25, 0.4, 'triangle', 0.25, 0.12);
+        this.playTone(783.99, 0.45, 'triangle', 0.28, 0.24);
+        this.playTone(1046.50, 0.8, 'sine', 0.32, 0.36);
+        showTimerVisualBeep(t('timerPhaseFinished') + '!');
+      }
+      beepTest() {
+        this.ensureContext();
+        this.playTone(659.25, 0.15, 'sine', 0.25, 0);
+        this.playTone(987.77, 0.25, 'sine', 0.28, 0.14);
+        showTimerVisualBeep(currentLang === 'en' ? 'Audio test OK' : 'Prueba de audio OK');
+      }
+    }
+
+    const tmSound = new TimerSoundEngine();
+    const TM_STORAGE_KEY = 'sirinaphat_timers_v1';
+    const TM_PREP_SECONDS = 5;
+    const TM_RING_CIRCUMFERENCE = 2 * Math.PI * 114;
+
+    let tmList = [];
+    let tmActive = null;
+    let tmPhase = 'idle'; // 'idle' | 'prep' | 'work' | 'rest' | 'finished'
+    let tmCurrentSet = 1;
+    let tmTimeLeft = TM_PREP_SECONDS;
+    let tmTotalPhaseTime = TM_PREP_SECONDS;
+    let tmIsRunning = false;
+    let tmIntervalId = null;
+    let tmWakeLock = null;
+    let tmVisualTimeout = null;
+
+    async function acquireWakeLock() {
+      try {
+        if ('wakeLock' in navigator && !tmWakeLock) {
+          tmWakeLock = await navigator.wakeLock.request('screen');
+          tmWakeLock.addEventListener('release', () => { tmWakeLock = null; });
+        }
+      } catch (e) {}
+    }
+    async function releaseWakeLock() {
+      try {
+        if (tmWakeLock) {
+          await tmWakeLock.release();
+          tmWakeLock = null;
+        }
+      } catch (e) {}
+    }
+
+    function showTimerVisualBeep(text) {
+      const box = document.getElementById('tm_beepVisual');
+      const txt = document.getElementById('tm_beepVisualText');
+      if (!box || !txt) return;
+      txt.textContent = text;
+      box.classList.remove('opacity-0');
+      box.classList.add('opacity-100');
+      clearTimeout(tmVisualTimeout);
+      tmVisualTimeout = setTimeout(() => {
+        box.classList.remove('opacity-100');
+        box.classList.add('opacity-0');
+      }, 850);
+    }
+
+    function tmFormatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function tmParseTimeInput(str) {
+      const clean = String(str || '').trim();
+      if (!clean) return NaN;
+      if (clean.includes(':')) {
+        const parts = clean.split(':');
+        if (parts.length !== 2) return NaN;
+        const mins = parseInt(parts[0], 10);
+        const secs = parseInt(parts[1], 10);
+        if (isNaN(mins) || isNaN(secs) || mins < 0 || secs < 0 || secs >= 60) return NaN;
+        return mins * 60 + secs;
+      }
+      const num = parseInt(clean, 10);
+      return isNaN(num) || num < 0 ? NaN : num;
+    }
+
+    function loadTimersFromStorage() {
+      try {
+        const raw = localStorage.getItem(TM_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        tmList = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        tmList = [];
+      }
+      tmActive = tmList[0] || null;
+    }
+
+    function saveTimersToStorage() {
+      try {
+        localStorage.setItem(TM_STORAGE_KEY, JSON.stringify(tmList));
+      } catch (e) {}
+    }
+
+    function updateTimerRunningDots() {
+      document.getElementById('sidebarTimerRunningDot')?.classList.toggle('hidden', !tmIsRunning);
+      document.getElementById('mobileTimerRunningDot')?.classList.toggle('hidden', !tmIsRunning);
+      const badge = document.getElementById('badgeTimersCount');
+      if (badge) badge.textContent = tmList.length;
+    }
+
+    function updateTimerUI() {
+      const nameEl = document.getElementById('tm_activeName');
+      const badgeEl = document.getElementById('tm_phaseBadge');
+      const dotEl = document.getElementById('tm_phaseDot');
+      const labelEl = document.getElementById('tm_phaseLabel');
+      const glowEl = document.getElementById('tm_phaseGlow');
+      const ringEl = document.getElementById('tm_progressRing');
+      const setEl = document.getElementById('tm_setCounter');
+      const timeEl = document.getElementById('tm_timeDisplay');
+      const subEl = document.getElementById('tm_subStatus');
+      const workEl = document.getElementById('tm_summaryWork');
+      const restEl = document.getElementById('tm_summaryRest');
+      const startBtn = document.getElementById('tm_startPauseBtn');
+      const startText = document.getElementById('tm_startPauseText');
+      const playIc = document.getElementById('tm_playIcon');
+      const pauseIc = document.getElementById('tm_pauseIcon');
+      const resetBtn = document.getElementById('tm_resetBtn');
+      const muteTextEl = document.getElementById('tm_muteText');
+
+      if (muteTextEl) muteTextEl.textContent = tmSound.muted ? t('timerSoundOff') : t('timerSoundOn');
+      const isEditingTm = Boolean(document.getElementById('tm_editId')?.value);
+      const tmFormTitleEl = document.getElementById('tm_formTitle');
+      const tmSaveBtnEl = document.getElementById('tm_saveBtn');
+      if (tmFormTitleEl) {
+        tmFormTitleEl.innerHTML = `<span class="w-2 h-5 rounded-full ${isEditingTm ? 'bg-amber-500' : 'bg-emerald-500'}"></span><span>${isEditingTm ? t('timerEditTitle') : t('timerNewTitle')}</span>`;
+      }
+      if (tmSaveBtnEl) {
+        tmSaveBtnEl.textContent = isEditingTm ? t('timerUpdateBtn') : t('timerSaveBtn');
+      }
+      updateTimerRunningDots();
+
+      if (!tmActive) {
+        nameEl.textContent = t('timerEmptyActive');
+        workEl.textContent = '00:00';
+        restEl.textContent = '00:00';
+        timeEl.textContent = '00:05';
+        setEl.textContent = 'Set 0 / 0';
+        subEl.textContent = t('timerEmptySub');
+        labelEl.textContent = t('timerPhaseIdle');
+        ringEl.style.strokeDasharray = TM_RING_CIRCUMFERENCE;
+        ringEl.style.strokeDashoffset = 0;
+        ringEl.style.stroke = '#52525b';
+        glowEl.className = 'absolute -top-32 left-1/2 -translate-x-1/2 w-80 h-80 sm:w-96 sm:h-96 rounded-full blur-3xl opacity-20 pointer-events-none transition-colors duration-500 bg-zinc-600';
+        badgeEl.className = 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-zinc-800 text-zinc-300 border border-zinc-700 self-start sm:self-center shrink-0';
+        dotEl.className = 'w-2.5 h-2.5 rounded-full bg-zinc-400';
+        startBtn.disabled = true;
+        resetBtn.disabled = true;
+        startText.textContent = t('timerStart');
+        playIc.classList.remove('hidden');
+        pauseIc.classList.add('hidden');
+        return;
+      }
+
+      startBtn.disabled = false;
+      resetBtn.disabled = false;
+      nameEl.textContent = tmActive.name;
+      workEl.textContent = tmFormatTime(tmActive.workSec);
+      restEl.textContent = tmFormatTime(tmActive.restSec);
+      timeEl.textContent = tmFormatTime(tmTimeLeft);
+
+      const ratio = tmTotalPhaseTime > 0 ? (tmTimeLeft / tmTotalPhaseTime) : 0;
+      const offset = TM_RING_CIRCUMFERENCE * (1 - ratio);
+      ringEl.style.strokeDasharray = TM_RING_CIRCUMFERENCE;
+      ringEl.style.strokeDashoffset = tmPhase === 'finished' ? 0 : offset;
+
+      let ringColor = '#10b981';
+      let glowClass = 'bg-zinc-600';
+      let badgeClass = 'bg-zinc-800 text-zinc-300 border-zinc-700';
+      let dotClass = 'bg-zinc-400';
+
+      const ofWord = currentLang === 'en' ? 'of' : 'de';
+      if (tmPhase === 'idle') {
+        labelEl.textContent = t('timerPhaseIdle');
+        setEl.textContent = `Set 0 ${ofWord} ${tmActive.sets}`;
+        subEl.textContent = t('timerSubIdle');
+        ringColor = '#52525b';
+        glowClass = 'bg-zinc-500';
+      } else if (tmPhase === 'prep') {
+        labelEl.textContent = t('timerPhasePrep');
+        setEl.textContent = currentLang === 'en' ? `Up next: Set 1 of ${tmActive.sets}` : `Próximo: Set 1 de ${tmActive.sets}`;
+        subEl.textContent = t('timerSubPrep');
+        ringColor = '#f59e0b';
+        glowClass = 'bg-amber-500';
+        badgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+        dotClass = 'bg-amber-400 animate-pulse';
+      } else if (tmPhase === 'work') {
+        labelEl.textContent = t('timerPhaseWork');
+        setEl.textContent = `Set ${tmCurrentSet} ${ofWord} ${tmActive.sets}`;
+        subEl.textContent = tmCurrentSet === tmActive.sets ? t('timerSubWorkLast') : t('timerSubWork');
+        ringColor = '#10b981';
+        glowClass = 'bg-emerald-500';
+        badgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+        dotClass = 'bg-emerald-400 animate-pulse';
+      } else if (tmPhase === 'rest') {
+        labelEl.textContent = t('timerPhaseRest');
+        setEl.textContent = currentLang === 'en' ? `Rest after Set ${tmCurrentSet}` : `Descanso tras Set ${tmCurrentSet}`;
+        subEl.textContent = currentLang === 'en' ? `Next: Set ${tmCurrentSet + 1} of ${tmActive.sets}` : `Siguiente: Set ${tmCurrentSet + 1} de ${tmActive.sets}`;
+        ringColor = '#38bdf8';
+        glowClass = 'bg-sky-500';
+        badgeClass = 'bg-sky-500/15 text-sky-300 border-sky-500/30';
+        dotClass = 'bg-sky-400 animate-pulse';
+      } else if (tmPhase === 'finished') {
+        labelEl.textContent = t('timerPhaseFinished');
+        setEl.textContent = currentLang === 'en' ? `Completed ${tmActive.sets} of ${tmActive.sets} sets` : `Completados ${tmActive.sets} de ${tmActive.sets} sets`;
+        subEl.textContent = t('timerSubFinished');
+        ringColor = '#fbbf24';
+        glowClass = 'bg-amber-400';
+        badgeClass = 'bg-amber-400/20 text-amber-300 border-amber-400/40';
+        dotClass = 'bg-amber-300';
+      }
+
+      ringEl.style.stroke = ringColor;
+      glowEl.className = `absolute -top-32 left-1/2 -translate-x-1/2 w-80 h-80 sm:w-96 sm:h-96 rounded-full blur-3xl opacity-20 pointer-events-none transition-colors duration-500 ${glowClass}`;
+      badgeEl.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider border self-start sm:self-center shrink-0 ${badgeClass}`;
+      dotEl.className = `w-2.5 h-2.5 rounded-full ${dotClass}`;
+
+      if (tmIsRunning) {
+        startText.textContent = t('timerPause');
+        playIc.classList.add('hidden');
+        pauseIc.classList.remove('hidden');
+        startBtn.className = 'flex-1 min-w-[140px] max-w-[230px] py-3.5 px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/25 transition flex items-center justify-center gap-2';
+      } else {
+        startText.textContent = (tmPhase === 'idle' || tmPhase === 'finished') ? t('timerStart') : t('timerResume');
+        playIc.classList.remove('hidden');
+        pauseIc.classList.add('hidden');
+        startBtn.className = 'flex-1 min-w-[140px] max-w-[230px] py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 font-extrabold text-sm sm:text-base shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2';
+      }
+    }
+
+    function tmTick() {
+      if (!tmActive) return;
+      tmTimeLeft--;
+
+      if (tmPhase === 'prep') {
+        if (tmTimeLeft > 0) {
+          // Pitido cada segundo durante los 5 segundos de preparación (4, 3, 2, 1)
+          tmSound.beepPrep(tmTimeLeft);
+        } else {
+          // Empieza Set 1
+          tmPhase = 'work';
+          tmCurrentSet = 1;
+          tmTimeLeft = tmActive.workSec;
+          tmTotalPhaseTime = tmActive.workSec;
+          tmSound.beepStartWork();
+        }
+      } else if (tmPhase === 'work') {
+        if (tmTimeLeft <= 3 && tmTimeLeft > 0) {
+          if (tmCurrentSet === tmActive.sets) {
+            // Alerta 3s antes de terminar el último set
+            tmSound.beepFinalCountdown(tmTimeLeft);
+          } else {
+            // Alerta 3s antes de acabar un set normal
+            tmSound.beepEndSetCountdown(tmTimeLeft);
+          }
+        } else if (tmTimeLeft <= 0) {
+          if (tmCurrentSet >= tmActive.sets) {
+            // Finalizado por completo
+            tmPhase = 'finished';
+            tmTimeLeft = 0;
+            tmIsRunning = false;
+            clearInterval(tmIntervalId);
+            releaseWakeLock();
+            tmSound.beepVictory();
+          } else if (tmActive.restSec > 0) {
+            // Descanso entre sets
+            tmPhase = 'rest';
+            tmTimeLeft = tmActive.restSec;
+            tmTotalPhaseTime = tmActive.restSec;
+          } else {
+            // Sin descanso -> directo al siguiente set
+            tmCurrentSet++;
+            tmTimeLeft = tmActive.workSec;
+            tmTotalPhaseTime = tmActive.workSec;
+            tmSound.beepStartWork();
+          }
+        }
+      } else if (tmPhase === 'rest') {
+        if (tmTimeLeft <= 3 && tmTimeLeft > 0) {
+          // Alerta 3s antes de empezar el siguiente set
+          tmSound.beepNextSetCountdown(tmTimeLeft);
+        } else if (tmTimeLeft <= 0) {
+          tmCurrentSet++;
+          tmPhase = 'work';
+          tmTimeLeft = tmActive.workSec;
+          tmTotalPhaseTime = tmActive.workSec;
+          tmSound.beepStartWork();
+        }
+      }
+
+      updateTimerUI();
+    }
+
+    function tmStart() {
+      if (!tmActive) return;
+      tmSound.ensureContext();
+      if (tmPhase === 'finished' || tmPhase === 'idle') {
+        tmPhase = 'prep';
+        tmCurrentSet = 1;
+        tmTimeLeft = TM_PREP_SECONDS;
+        tmTotalPhaseTime = TM_PREP_SECONDS;
+        // Pitido inmediato del segundo 5 de preparación
+        tmSound.beepPrep(5);
+      }
+      tmIsRunning = true;
+      acquireWakeLock();
+      clearInterval(tmIntervalId);
+      tmIntervalId = setInterval(tmTick, 1000);
+      updateTimerUI();
+    }
+
+    function tmPause() {
+      tmIsRunning = false;
+      clearInterval(tmIntervalId);
+      releaseWakeLock();
+      updateTimerUI();
+    }
+
+    function tmReset() {
+      tmIsRunning = false;
+      clearInterval(tmIntervalId);
+      releaseWakeLock();
+      tmPhase = 'idle';
+      tmCurrentSet = 1;
+      tmTimeLeft = TM_PREP_SECONDS;
+      tmTotalPhaseTime = TM_PREP_SECONDS;
+      updateTimerUI();
+    }
+
+    function tmSelect(id) {
+      const found = tmList.find(item => item.id === id);
+      if (!found) return;
+      tmActive = found;
+      tmReset();
+      renderTimersList();
+      showToast(`${found.name}`);
+    }
+
+    function renderTimersList() {
+      const listEl = document.getElementById('tm_timersList');
+      const countEl = document.getElementById('tm_savedCount');
+      if (!listEl || !countEl) return;
+
+      const q = state.searchQuery.toLowerCase();
+      const filtered = tmList.filter(item => !q || (item.name || '').toLowerCase().includes(q));
+      countEl.textContent = tmList.length;
+      updateTimerRunningDots();
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-center py-6 text-zinc-500 text-xs">${t('timerNoTimers')}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(item => {
+        const isActive = tmActive && tmActive.id === item.id;
+        return `
+          <div class="group p-3 rounded-2xl border transition cursor-pointer flex items-center justify-between gap-2 ${
+            isActive
+              ? 'bg-emerald-500/10 border-emerald-500/40'
+              : 'bg-zinc-950/70 border-zinc-800/90 hover:border-zinc-700 hover:bg-zinc-900'
+          }">
+            <div class="min-w-0 flex-1 tm-select-area" data-tm-select="${item.id}">
+              <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full shrink-0 ${isActive ? 'bg-emerald-400' : 'bg-zinc-600'}"></span>
+                <h4 class="font-bold text-sm text-white truncate">${escapeHtml(item.name)}</h4>
+              </div>
+              <div class="flex items-center gap-2 text-[11px] font-mono text-zinc-400 mt-1 pl-4">
+                <span class="text-zinc-200 font-semibold">${item.sets} sets</span>
+                <span>•</span>
+                <span class="text-emerald-400">${currentLang === 'en' ? 'W' : 'T'}: ${tmFormatTime(item.workSec)}</span>
+                <span>•</span>
+                <span class="text-sky-400">${currentLang === 'en' ? 'R' : 'D'}: ${tmFormatTime(item.restSec)}</span>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-tm-edit="${item.id}" title="${t('edit')}" class="tm-edit-btn p-2 rounded-lg text-zinc-400 hover:text-amber-400 hover:bg-amber-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                </svg>
+              </button>
+              <button type="button" data-tm-del="${item.id}" title="${t('delete')}" class="tm-del-btn p-2 rounded-lg text-zinc-400 hover:text-rose-400 hover:bg-rose-500/10 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('.tm-select-area').forEach(el => {
+        el.addEventListener('click', () => tmSelect(el.dataset.tmSelect));
+      });
+      listEl.querySelectorAll('.tm-edit-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          tmStartEdit(btn.dataset.tmEdit);
+        });
+      });
+      listEl.querySelectorAll('.tm-del-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          tmDelete(btn.dataset.tmDel);
+        });
+      });
+    }
+
+    function tmShowFormError(msg) {
+      const el = document.getElementById('tm_formError');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    function tmClearFormError() {
+      const el = document.getElementById('tm_formError');
+      el.textContent = '';
+      el.classList.add('hidden');
+    }
+    function tmResetForm() {
+      document.getElementById('tm_editId').value = '';
+      document.getElementById('tm_form').reset();
+      document.getElementById('tm_setsInput').value = '4';
+      document.getElementById('tm_workInput').value = '30';
+      document.getElementById('tm_restInput').value = '15';
+      document.getElementById('tm_formTitle').innerHTML = `<span class="w-2 h-5 rounded-full bg-emerald-500"></span><span>${t('timerNewTitle')}</span>`;
+      document.getElementById('tm_saveBtn').textContent = t('timerSaveBtn');
+      document.getElementById('tm_cancelEditBtn').classList.add('hidden');
+      tmClearFormError();
+    }
+    function tmStartEdit(id) {
+      const item = tmList.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('tm_editId').value = item.id;
+      document.getElementById('tm_nameInput').value = item.name;
+      document.getElementById('tm_setsInput').value = item.sets;
+      document.getElementById('tm_workInput').value = item.workSec >= 60 ? tmFormatTime(item.workSec) : String(item.workSec);
+      document.getElementById('tm_restInput').value = item.restSec >= 60 ? tmFormatTime(item.restSec) : String(item.restSec);
+      document.getElementById('tm_formTitle').innerHTML = `<span class="w-2 h-5 rounded-full bg-amber-500"></span><span>${t('timerEditTitle')}</span>`;
+      document.getElementById('tm_saveBtn').textContent = t('timerUpdateBtn');
+      document.getElementById('tm_cancelEditBtn').classList.remove('hidden');
+      tmClearFormError();
+      document.getElementById('tm_nameInput').focus();
+    }
+    function tmDelete(id) {
+      const item = tmList.find(x => x.id === id);
+      if (!item) return;
+      showConfirm(t('delete'), currentLang === 'en' ? `Delete timer "${item.name}"?` : `¿Eliminar el temporizador "${item.name}"?`, () => {
+        tmList = tmList.filter(x => x.id !== id);
+        saveTimersToStorage();
+        if (tmActive && tmActive.id === id) {
+          tmActive = tmList[0] || null;
+          tmReset();
+        }
+        if (document.getElementById('tm_editId').value === id) tmResetForm();
+        renderTimersList();
+        showToast(`${t('delete')}: ${item.name}`);
+      });
+    }
+
+    document.getElementById('tm_form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      tmClearFormError();
+      const name = document.getElementById('tm_nameInput').value.trim();
+      const sets = parseInt(document.getElementById('tm_setsInput').value, 10);
+      const workSec = tmParseTimeInput(document.getElementById('tm_workInput').value);
+      const restSec = tmParseTimeInput(document.getElementById('tm_restInput').value);
+
+      if (!name) return tmShowFormError(currentLang === 'en' ? 'Enter a name for the timer.' : 'Ingresa un nombre para el temporizador.');
+      if (isNaN(sets) || sets < 1 || sets > 99) return tmShowFormError(currentLang === 'en' ? 'Sets must be between 1 and 99.' : 'Los sets deben estar entre 1 y 99.');
+      if (isNaN(workSec) || workSec < 1) return tmShowFormError(currentLang === 'en' ? 'Work time must be greater than 0 seconds.' : 'El tiempo de trabajo debe ser mayor a 0 segundos.');
+      if (isNaN(restSec) || restSec < 0) return tmShowFormError(currentLang === 'en' ? 'Rest time cannot be negative.' : 'El tiempo de descanso no puede ser negativo.');
+
+      const editId = document.getElementById('tm_editId').value;
+      if (editId) {
+        const idx = tmList.findIndex(x => x.id === editId);
+        if (idx !== -1) {
+          tmList[idx] = { id: editId, name, sets, workSec, restSec };
+          if (tmActive && tmActive.id === editId) {
+            tmActive = tmList[idx];
+            tmReset();
+          }
+          showToast(currentLang === 'en' ? 'Timer updated' : 'Temporizador actualizado');
+        }
+      } else {
+        const newTimer = {
+          id: 'tm-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          name, sets, workSec, restSec
+        };
+        tmList.unshift(newTimer);
+        tmActive = newTimer;
+        tmReset();
+        showToast(currentLang === 'en' ? 'Timer saved and selected' : 'Temporizador guardado y seleccionado');
+      }
+      saveTimersToStorage();
+      renderTimersList();
+      tmResetForm();
+    });
+
+    document.getElementById('tm_cancelEditBtn').addEventListener('click', tmResetForm);
+    document.getElementById('tm_startPauseBtn').addEventListener('click', () => {
+      if (tmIsRunning) tmPause();
+      else tmStart();
+    });
+    document.getElementById('tm_resetBtn').addEventListener('click', () => {
+      tmReset();
+      showToast(currentLang === 'en' ? 'Timer reset' : 'Temporizador reiniciado');
+    });
+    document.getElementById('tm_testSoundBtn').addEventListener('click', () => {
+      if (tmSound.muted) {
+        showToast(currentLang === 'en' ? 'Sound is muted' : 'El sonido está silenciado');
+        return;
+      }
+      tmSound.beepTest();
+    });
+    document.getElementById('tm_muteBtn').addEventListener('click', () => {
+      tmSound.muted = !tmSound.muted;
+      document.getElementById('tm_soundOnIcon').classList.toggle('hidden', tmSound.muted);
+      document.getElementById('tm_soundOffIcon').classList.toggle('hidden', !tmSound.muted);
+      document.getElementById('tm_muteText').textContent = tmSound.muted ? t('timerSoundOff') : t('timerSoundOn');
+      if (!tmSound.muted) tmSound.beepTest();
+      showToast(tmSound.muted ? t('timerSoundOff') : t('timerSoundOn'));
+    });
+
     function renderAll() {
       switchTab(state.activeTab);
       updateNavBadges();
@@ -4180,6 +5065,8 @@
       renderCalendar();
       renderNotes();
       renderRoutines();
+      renderTimersList();
+      updateTimerUI();
       renderHistory();
     }
 
@@ -4216,9 +5103,12 @@
 
     // ================= ARRANQUE INICIAL =================
     purgeLegacyLocalDataOnce();
+    loadTimersFromStorage();
     loadSavedTheme();
     applyTheme(false);
     applyLanguage(false);
+    renderTimersList();
+    updateTimerUI();
     bootstrapAuthSession();
   </script>
 </body>
